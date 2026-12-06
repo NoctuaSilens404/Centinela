@@ -28,16 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.noctuasilens.centinela.ui.theme.AccentCyan
-import com.noctuasilens.centinela.ui.theme.AccentCyanSurface
-import com.noctuasilens.centinela.ui.theme.BackgroundDark
-import com.noctuasilens.centinela.ui.theme.SurfaceBorder
-import com.noctuasilens.centinela.ui.theme.SurfaceCard
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
-import com.noctuasilens.centinela.ui.theme.TextSecondary
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
-private const val GITHUB_REPO_URL = "https://github.com/NoctuaSilens404/Centinela"
+private const val GITHUB_REPO_URL = "https://github.com/RacostaM4/Centinela"
 
 private data class GuidePrinciple(
     val title: String,
@@ -63,12 +56,13 @@ private val principles = listOf(
 fun GuideScreen(
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
     val uriHandler = LocalUriHandler.current
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark),
+            .background(colors.background),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -76,13 +70,13 @@ fun GuideScreen(
             Text(
                 text = "Sabiduría Digital",
                 style = MaterialTheme.typography.headlineMedium,
-                color = TextPrimary
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Principios de diseño y privacidad de Centinela.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(6.dp))
         }
@@ -92,20 +86,20 @@ fun GuideScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(SurfaceCard)
-                    .border(1.dp, SurfaceBorder, RoundedCornerShape(14.dp))
+                    .background(colors.surfaceCard)
+                    .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
                     .padding(16.dp)
             ) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = item.body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
             }
         }
@@ -116,32 +110,32 @@ fun GuideScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(SurfaceCard)
-                    .border(1.dp, SurfaceBorder, RoundedCornerShape(14.dp))
+                    .background(colors.surfaceCard)
+                    .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
                     .padding(16.dp)
             ) {
                 Text(
                     text = "CENTINELA · BY NOCTUA SECURITY",
                     style = MaterialTheme.typography.labelSmall,
-                    color = AccentCyan
+                    color = colors.accent
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "La sabiduría es tu mejor defensa",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Desarrollado por René Omar Acosta · Noctua Security",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "Versión 0.1.0-alpha · Auditoría local bajo licencia MIT.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextMuted
+                    color = colors.textMuted
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -150,10 +144,10 @@ fun GuideScreen(
                     onClick = { uriHandler.openUri(GITHUB_REPO_URL) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.35f)),
+                    border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.35f)),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = AccentCyanSurface,
-                        contentColor = AccentCyan
+                        containerColor = colors.accentSurface,
+                        contentColor = colors.accent
                     )
                 ) {
                     Icon(

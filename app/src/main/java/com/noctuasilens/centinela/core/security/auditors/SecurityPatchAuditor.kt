@@ -5,6 +5,7 @@ import android.os.Build
 import android.provider.Settings
 import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
+import com.noctuasilens.centinela.domain.model.CheckEducation
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
@@ -21,6 +22,17 @@ import java.time.temporal.ChronoUnit
 class SecurityPatchAuditor : SecurityAuditor {
     override val checkId: String = "security_patch"
 
+    private val education = CheckEducation(
+        whyItMatters = "Cada mes se corrigen vulnerabilidades críticas en Android (Bluetooth, Wi-Fi, procesador multimedia y kernel). Mantener el parche reciente reduce drásticamente el riesgo de ataques remotos.",
+        whatWeCheck = "Centinela compara Build.VERSION.SECURITY_PATCH contra la fecha actual del sistema usando un umbral máximo recomendado de 90 días.",
+        stepByStepFix = listOf(
+            "Abre Ajustes del dispositivo y ve a Actualización de software / Sistema.",
+            "Pulsa en Buscar actualizaciones e instala las pendientes.",
+            "Revisa también Actualización del sistema de Google Play dentro de Seguridad y privacidad.",
+            "Si tu fabricante dejó de dar soporte al modelo, extrema la higiene en permisos y origen de apps."
+        )
+    )
+
     override suspend fun audit(context: Context): SecurityCheck {
         val patchString = Build.VERSION.SECURITY_PATCH
 
@@ -36,7 +48,8 @@ class SecurityPatchAuditor : SecurityAuditor {
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_DEVICE_INFO_SETTINGS,
                     label = "Ajustes del Dispositivo"
-                )
+                ),
+                education = education
             )
         }
 
@@ -45,8 +58,23 @@ class SecurityPatchAuditor : SecurityAuditor {
             val today = LocalDate.now()
             val daysDiff = ChronoUnit.DAYS.between(patchDate, today)
 
-            if (daysDiff <= 90) {
-                SecurityCheck(
+            when {
+                daysDiff < 0 -> SecurityCheck(
+                    id = checkId,
+                    title = "Parches de Seguridad",
+                    shortDescription = "Parche reportado: $patchString (revisa la fecha del sistema).",
+                    status = CheckStatus.WARNING,
+                    technicalDetails = "La fecha actual del reloj del dispositivo es anterior al parche ($patchString), lo que puede afectar certificados y verificaciones.",
+                    category = CheckCategory.SYSTEM_INTEGRITY,
+                    rank = UserRank.POLLUELO,
+                    remedyAction = RemedyAction.OpenSettings(
+                        intentAction = Settings.ACTION_DATE_SETTINGS,
+                        label = "Revisar Fecha y Hora"
+                    ),
+                    education = education
+                )
+
+                daysDiff <= 90 -> SecurityCheck(
                     id = checkId,
                     title = "Parches de Seguridad",
                     shortDescription = "Nivel de parche reciente ($patchString).",
@@ -54,10 +82,11 @@ class SecurityPatchAuditor : SecurityAuditor {
                     technicalDetails = "Tu dispositivo cuenta con actualizaciones de seguridad recientes (hace $daysDiff días), protegiéndote contra vulnerabilidades CVE conocidas.",
                     category = CheckCategory.SYSTEM_INTEGRITY,
                     rank = UserRank.POLLUELO,
-                    remedyAction = RemedyAction.None
+                    remedyAction = RemedyAction.None,
+                    education = education
                 )
-            } else {
-                SecurityCheck(
+
+                else -> SecurityCheck(
                     id = checkId,
                     title = "Parches de Seguridad",
                     shortDescription = "Parche desactualizado ($daysDiff días de antigüedad).",
@@ -68,7 +97,8 @@ class SecurityPatchAuditor : SecurityAuditor {
                     remedyAction = RemedyAction.OpenSettings(
                         intentAction = Settings.ACTION_DEVICE_INFO_SETTINGS,
                         label = "Buscar Actualizaciones"
-                    )
+                    ),
+                    education = education
                 )
             }
         } catch (_: Exception) {
@@ -80,7 +110,8 @@ class SecurityPatchAuditor : SecurityAuditor {
                 technicalDetails = "Formato de fecha no reconocido para el parche de seguridad.",
                 category = CheckCategory.SYSTEM_INTEGRITY,
                 rank = UserRank.POLLUELO,
-                remedyAction = RemedyAction.None
+                remedyAction = RemedyAction.None,
+                education = education
             )
         }
     }

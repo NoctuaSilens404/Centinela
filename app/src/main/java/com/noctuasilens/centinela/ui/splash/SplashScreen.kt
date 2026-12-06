@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,15 +23,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.R
-import com.noctuasilens.centinela.ui.theme.BackgroundDark
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import kotlinx.coroutines.delay
 
 @Composable
@@ -38,6 +39,7 @@ fun SplashScreen(
     onTimeout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
     val alpha = remember { Animatable(0f) }
     val scale = remember { Animatable(0.94f) }
 
@@ -60,7 +62,7 @@ fun SplashScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(colors.background)
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
@@ -72,19 +74,27 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "Logo de Centinela",
-                modifier = Modifier.size(132.dp)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Box(
+                modifier = Modifier
+                    .size(116.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Color(0xFF0A1624)),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    contentDescription = "Logo de Centinela",
+                    modifier = Modifier.size(116.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "Centinela",
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.5.sp
                 ),
-                color = TextPrimary
+                color = colors.textPrimary
             )
         }
 
@@ -93,7 +103,7 @@ fun SplashScreen(
             style = MaterialTheme.typography.labelMedium.copy(
                 letterSpacing = 0.8.sp
             ),
-            color = TextMuted,
+            color = colors.textMuted,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .alpha(alpha.value)

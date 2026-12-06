@@ -30,23 +30,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.domain.model.AuditReport
-import com.noctuasilens.centinela.ui.theme.AccentCyan
-import com.noctuasilens.centinela.ui.theme.AccentCyanSurface
-import com.noctuasilens.centinela.ui.theme.SecurityAmber
-import com.noctuasilens.centinela.ui.theme.SecurityGreen
-import com.noctuasilens.centinela.ui.theme.SecurityRed
-import com.noctuasilens.centinela.ui.theme.SurfaceBorder
-import com.noctuasilens.centinela.ui.theme.SurfaceCard
-import com.noctuasilens.centinela.ui.theme.SurfaceElevated
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
-import com.noctuasilens.centinela.ui.theme.TextSecondary
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 @Composable
 fun RankHeader(
     report: AuditReport,
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
     val progress = if (report.totalChecks > 0) {
         report.passedChecks.toFloat() / report.totalChecks.toFloat()
     } else 0f
@@ -56,14 +47,14 @@ fun RankHeader(
         label = "rankProgressAnimation"
     )
 
-    val accentColor = if (report.isRankCompleted) SecurityGreen else AccentCyan
+    val accentColor = if (report.isRankCompleted) colors.securityGreen else colors.accent
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(SurfaceCard)
-            .border(1.dp, SurfaceBorder, RoundedCornerShape(16.dp))
+            .background(colors.surfaceCard)
+            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(16.dp))
             .padding(20.dp)
     ) {
         Row(
@@ -75,14 +66,14 @@ fun RankHeader(
                 Text(
                     text = "NIVEL ${report.rank.levelNumber} · ${report.rank.title.uppercase()}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = AccentCyan,
+                    color = colors.accent,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = report.rank.subtitle,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = TextPrimary
+                    color = colors.textPrimary
                 )
             }
 
@@ -90,14 +81,14 @@ fun RankHeader(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(AccentCyanSurface)
-                    .border(1.dp, AccentCyan.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+                    .background(colors.accentSurface)
+                    .border(1.dp, colors.accent.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.VerifiedUser,
                     contentDescription = null,
-                    tint = AccentCyan,
+                    tint = colors.accent,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -108,7 +99,7 @@ fun RankHeader(
         Text(
             text = report.rank.focusDescription,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary
+            color = colors.textSecondary
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -121,7 +112,7 @@ fun RankHeader(
             Text(
                 text = "${report.passedChecks} de ${report.totalChecks} verificaciones superadas",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = colors.textSecondary
             )
             Text(
                 text = "${report.securityScore}%",
@@ -142,7 +133,7 @@ fun RankHeader(
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
             color = accentColor,
-            trackColor = SurfaceElevated,
+            trackColor = colors.surfaceElevated,
             strokeCap = StrokeCap.Round
         )
 
@@ -154,27 +145,27 @@ fun RankHeader(
         ) {
             StatusPill(
                 label = "${report.passedChecks} Protegidos",
-                color = SecurityGreen,
+                color = colors.securityGreen,
                 modifier = Modifier.weight(1f)
             )
             if (report.warningChecks > 0) {
                 StatusPill(
                     label = "${report.warningChecks} Atención",
-                    color = SecurityAmber,
+                    color = colors.securityAmber,
                     modifier = Modifier.weight(1f)
                 )
             }
             if (report.dangerChecks > 0) {
                 StatusPill(
                     label = "${report.dangerChecks} Riesgos",
-                    color = SecurityRed,
+                    color = colors.securityRed,
                     modifier = Modifier.weight(1f)
                 )
             }
             if (report.warningChecks == 0 && report.dangerChecks == 0) {
                 StatusPill(
                     label = "Sin alertas",
-                    color = TextMuted,
+                    color = colors.textMuted,
                     modifier = Modifier.weight(1f)
                 )
             }

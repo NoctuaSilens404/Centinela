@@ -1,0 +1,249 @@
+package com.noctuasilens.centinela.ui.settings
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.data.preferences.ThemeMode
+import com.noctuasilens.centinela.data.preferences.UserSettings
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+
+@Composable
+fun SettingsScreen(
+    settings: UserSettings,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onAutoAuditChange: (Boolean) -> Unit,
+    onShowSplashChange: (Boolean) -> Unit,
+    onResetDefaults: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = CentinelaThemeTokens.colors
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Text(
+                text = "Configuración",
+                style = MaterialTheme.typography.headlineMedium,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Personaliza la apariencia y el comportamiento local de Centinela.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+        }
+
+        // Sección Apariencia
+        item {
+            SettingsCard(title = "APARIENCIA") {
+                Text(
+                    text = "Tema de la aplicación",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Elige entre modo oscuro, claro o seguir el tema del sistema.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colors.surfaceElevated)
+                        .border(1.dp, colors.surfaceBorder, RoundedCornerShape(10.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        val selected = settings.themeMode == mode
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (selected) colors.accentSurface else colors.surfaceElevated
+                                )
+                                .then(
+                                    if (selected) {
+                                        Modifier.border(
+                                            1.dp,
+                                            colors.accent.copy(alpha = 0.4f),
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                                .clickable { onThemeModeChange(mode) }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = mode.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) colors.accent else colors.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Sección Auditoría y Comportamiento
+        item {
+            SettingsCard(title = "COMPORTAMIENTO") {
+                SettingsToggleRow(
+                    title = "Re-auditar al volver a la app",
+                    description = "Actualiza el diagnóstico automáticamente al regresar desde Ajustes del sistema.",
+                    checked = settings.autoAuditOnResume,
+                    onCheckedChange = onAutoAuditChange
+                )
+
+                HorizontalDivider(
+                    color = colors.surfaceBorder,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+
+                SettingsToggleRow(
+                    title = "Pantalla de carga al iniciar",
+                    description = "Muestra la presentación breve de Centinela al abrir la aplicación.",
+                    checked = settings.showSplashOnLaunch,
+                    onCheckedChange = onShowSplashChange
+                )
+            }
+        }
+
+        // Sección Privacidad y Restablecer
+        item {
+            SettingsCard(title = "PRIVACIDAD Y DATOS") {
+                Text(
+                    text = "Sin cuentas ni telemetría",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Todas las preferencias se guardan exclusivamente en este dispositivo. Centinela no solicita permisos de red ni envía información externa.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+
+                OutlinedButton(
+                    onClick = onResetDefaults,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, colors.surfaceBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = colors.textSecondary
+                    )
+                ) {
+                    Text(
+                        text = "Restablecer valores predeterminados",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    val colors = CentinelaThemeTokens.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.surfaceCard)
+            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
+            .padding(16.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.accent
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        content()
+    }
+}
+
+@Composable
+private fun SettingsToggleRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val colors = CentinelaThemeTokens.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = colors.background,
+                checkedTrackColor = colors.accent,
+                uncheckedThumbColor = colors.textMuted,
+                uncheckedTrackColor = colors.surfaceElevated,
+                uncheckedBorderColor = colors.surfaceBorder
+            )
+        )
+    }
+}

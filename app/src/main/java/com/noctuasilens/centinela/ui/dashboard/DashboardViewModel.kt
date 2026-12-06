@@ -3,6 +3,7 @@ package com.noctuasilens.centinela.ui.dashboard
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,23 +42,33 @@ class DashboardViewModel(
                 val report = auditEngine.audit(getApplication(), UserRank.POLLUELO)
                 _uiState.value = DashboardUiState.Success(report)
             } catch (e: Exception) {
-                _uiState.value = DashboardUiState.Error(e.localizedMessage ?: "Error inesperado durante la auditoría")
+                _uiState.value = DashboardUiState.Error(
+                    e.localizedMessage ?: "Error inesperado durante la auditoría"
+                )
             }
         }
     }
 
     fun executeRemedy(context: Context, remedyAction: RemedyAction.OpenSettings) {
+        val primaryIntent = Intent(remedyAction.intentAction).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
         try {
-            val intent = Intent(remedyAction.intentAction).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            context.startActivity(intent)
+            context.startActivity(primaryIntent)
         } catch (_: Exception) {
-            Toast.makeText(
-                context,
-                "No se pudo abrir la pantalla de ajustes solicitada.",
-                Toast.LENGTH_SHORT
-            ).show()
+            // Fallback para fabricantes que restringen pantallas específicas de Ajustes
+            try {
+                val fallbackIntent = Intent(Settings.ACTION_SETTINGS).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                context.startActivity(fallbackIntent)
+            } catch (_: Exception) {
+                Toast.makeText(
+                    context,
+                    "No se pudo abrir la pantalla de ajustes solicitada.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 }

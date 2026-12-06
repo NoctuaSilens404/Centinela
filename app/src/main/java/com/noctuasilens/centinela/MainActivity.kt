@@ -7,10 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.noctuasilens.centinela.data.preferences.AppPreferences
 import com.noctuasilens.centinela.ui.dashboard.DashboardViewModel
 import com.noctuasilens.centinela.ui.navigation.CentinelaShell
 import com.noctuasilens.centinela.ui.splash.SplashScreen
@@ -19,13 +21,19 @@ import com.noctuasilens.centinela.ui.theme.CentinelaTheme
 class MainActivity : ComponentActivity() {
 
     private val dashboardViewModel: DashboardViewModel by viewModels()
+    private lateinit var appPreferences: AppPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appPreferences = AppPreferences(applicationContext)
         enableEdgeToEdge()
         setContent {
-            CentinelaTheme {
-                var showSplash by rememberSaveable { mutableStateOf(true) }
+            val userSettings by appPreferences.settings.collectAsState()
+
+            CentinelaTheme(themeMode = userSettings.themeMode) {
+                var showSplash by rememberSaveable {
+                    mutableStateOf(userSettings.showSplashOnLaunch)
+                }
 
                 Crossfade(
                     targetState = showSplash,
@@ -35,7 +43,14 @@ class MainActivity : ComponentActivity() {
                     if (isSplash) {
                         SplashScreen(onTimeout = { showSplash = false })
                     } else {
-                        CentinelaShell(dashboardViewModel = dashboardViewModel)
+                        CentinelaShell(
+                            dashboardViewModel = dashboardViewModel,
+                            settings = userSettings,
+                            onThemeModeChange = appPreferences::setThemeMode,
+                            onAutoAuditChange = appPreferences::setAutoAuditOnResume,
+                            onShowSplashChange = appPreferences::setShowSplashOnLaunch,
+                            onResetDefaults = appPreferences::resetDefaults
+                        )
                     }
                 }
             }
@@ -44,7 +59,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Re-audita automáticamente al regresar de las pantallas de ajustes del SO
-        dashboardViewModel.runAudit()
+        if (::appPreferences.isInitialized && appPreferences.settings.value.autoAuditOnResume) {
+            dashboardViewModel.runAudit()
+        }
     }
 }

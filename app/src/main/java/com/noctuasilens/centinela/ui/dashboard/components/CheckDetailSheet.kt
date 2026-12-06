@@ -1,0 +1,262 @@
+package com.noctuasilens.centinela.ui.dashboard.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.domain.model.CheckStatus
+import com.noctuasilens.centinela.domain.model.RemedyAction
+import com.noctuasilens.centinela.domain.model.SecurityCheck
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CheckDetailSheet(
+    check: SecurityCheck,
+    onDismiss: () -> Unit,
+    onRemedyClick: (RemedyAction.OpenSettings) -> Unit
+) {
+    val colors = CentinelaThemeTokens.colors
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    val (statusColor, statusIcon, statusText) = when (check.status) {
+        CheckStatus.SECURE -> Triple(colors.securityGreen, Icons.Outlined.CheckCircle, "Protegido")
+        CheckStatus.WARNING -> Triple(colors.securityAmber, Icons.Outlined.WarningAmber, "Atención")
+        CheckStatus.DANGER -> Triple(colors.securityRed, Icons.Outlined.ErrorOutline, "Riesgo")
+        CheckStatus.UNKNOWN -> Triple(colors.textMuted, Icons.Outlined.HelpOutline, "Sin datos")
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surfaceCard,
+        contentColor = colors.textPrimary
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(statusColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = statusIcon,
+                        contentDescription = statusText,
+                        tint = statusColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = check.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${check.rank.title} · $statusText",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = statusColor
+                    )
+                }
+            }
+
+            HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
+
+            SheetSection(
+                title = "DIAGNÓSTICO ACTUAL",
+                body = check.technicalDetails
+            )
+
+            check.education?.let { edu ->
+                SheetSection(
+                    title = "POR QUÉ IMPORTA",
+                    body = edu.whyItMatters
+                )
+
+                SheetSection(
+                    title = "QUÉ VERIFICA CENTINELA",
+                    body = edu.whatWeCheck
+                )
+
+                if (edu.securityScale.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceElevated)
+                            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(12.dp))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accent
+                        )
+
+                        edu.securityScale.forEachIndexed { index, (methodTitle, explanation) ->
+                            val isHighest = index == edu.securityScale.lastIndex
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "${index + 1}. $methodTitle",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (isHighest) colors.securityGreen else colors.textPrimary
+                                )
+                                Text(
+                                    text = explanation,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.textSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (check.status != CheckStatus.SECURE && edu.stepByStepFix.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceElevated)
+                            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(12.dp))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "CÓMO CORREGIRLO PASO A PASO",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accent
+                        )
+
+                        edu.stepByStepFix.forEachIndexed { index, step ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.accentSurface),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "${index + 1}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.accent
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = step,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.textPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (check.status != CheckStatus.SECURE && check.remedyAction is RemedyAction.OpenSettings) {
+                val action = check.remedyAction
+                OutlinedButton(
+                    onClick = {
+                        onDismiss()
+                        onRemedyClick(action)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = colors.accentSurface,
+                        contentColor = colors.accent
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = action.label,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetSection(
+    title: String,
+    body: String
+) {
+    val colors = CentinelaThemeTokens.colors
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textMuted
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary
+        )
+    }
+}

@@ -1,5 +1,6 @@
 package com.noctuasilens.centinela.ui.dashboard
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,31 +16,43 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.domain.model.RemedyAction
+import com.noctuasilens.centinela.domain.model.SecurityCheck
+import com.noctuasilens.centinela.ui.dashboard.components.CheckDetailSheet
 import com.noctuasilens.centinela.ui.dashboard.components.RankHeader
 import com.noctuasilens.centinela.ui.dashboard.components.SecurityCheckCard
-import com.noctuasilens.centinela.ui.theme.AccentCyan
-import com.noctuasilens.centinela.ui.theme.BackgroundDark
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
-import com.noctuasilens.centinela.ui.theme.TextSecondary
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
-    onRemedyClick: (android.content.Context, RemedyAction.OpenSettings) -> Unit,
+    onRemedyClick: (Context, RemedyAction.OpenSettings) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
     val context = LocalContext.current
+    var selectedCheck by remember { mutableStateOf<SecurityCheck?>(null) }
+
+    selectedCheck?.let { check ->
+        CheckDetailSheet(
+            check = check,
+            onDismiss = { selectedCheck = null },
+            onRemedyClick = { action -> onRemedyClick(context, action) }
+        )
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(colors.background)
     ) {
         when (uiState) {
             is DashboardUiState.Loading -> {
@@ -49,14 +62,14 @@ fun DashboardScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CircularProgressIndicator(
-                        color = AccentCyan,
+                        color = colors.accent,
                         strokeWidth = 2.5.dp
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Auditando configuración del dispositivo...",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -72,13 +85,13 @@ fun DashboardScreen(
                     Text(
                         text = "No se pudo completar el diagnóstico",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = uiState.message,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -103,13 +116,13 @@ fun DashboardScreen(
                         Text(
                             text = "Verificaciones del sistema",
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Diagnóstico local mediante APIs nativas de Android.",
+                            text = "Toca cualquier tarjeta para ver por qué importa y cómo configurarla.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextMuted
+                            color = colors.textMuted
                         )
                     }
 
@@ -119,6 +132,7 @@ fun DashboardScreen(
                     ) { check ->
                         SecurityCheckCard(
                             check = check,
+                            onCardClick = { selectedCheck = check },
                             onRemedyClick = { action ->
                                 onRemedyClick(context, action)
                             }

@@ -21,6 +21,16 @@ enum class CheckCategory {
 }
 
 /**
+ * Contenido educativo estructurado para que el usuario entienda el riesgo y cómo corregirlo.
+ */
+data class CheckEducation(
+    val whyItMatters: String,
+    val whatWeCheck: String,
+    val stepByStepFix: List<String>,
+    val securityScale: List<Pair<String, String>> = emptyList()
+)
+
+/**
  * Acción de remedio interactiva para redirigir al usuario a la pantalla del SO correspondiente.
  */
 sealed class RemedyAction {
@@ -43,5 +53,6 @@ data class SecurityCheck(
     val technicalDetails: String,
     val category: CheckCategory,
     val rank: UserRank = UserRank.POLLUELO,
-    val remedyAction: RemedyAction = RemedyAction.None
+    val remedyAction: RemedyAction = RemedyAction.None,
+    val education: CheckEducation? = null
 )

@@ -1,5 +1,6 @@
 package com.noctuasilens.centinela.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -35,19 +38,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.data.preferences.ThemeMode
+import com.noctuasilens.centinela.data.preferences.UserSettings
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.dashboard.DashboardScreen
 import com.noctuasilens.centinela.ui.dashboard.DashboardUiState
 import com.noctuasilens.centinela.ui.dashboard.DashboardViewModel
 import com.noctuasilens.centinela.ui.guide.GuideScreen
 import com.noctuasilens.centinela.ui.ranks.RanksScreen
-import com.noctuasilens.centinela.ui.theme.AccentCyan
-import com.noctuasilens.centinela.ui.theme.AccentCyanSurface
-import com.noctuasilens.centinela.ui.theme.BackgroundDark
-import com.noctuasilens.centinela.ui.theme.SurfaceBorder
-import com.noctuasilens.centinela.ui.theme.SurfaceDark
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
+import com.noctuasilens.centinela.ui.settings.SettingsScreen
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private enum class CentinelaTab(
     val label: String,
@@ -62,10 +62,21 @@ private enum class CentinelaTab(
 @Composable
 fun CentinelaShell(
     dashboardViewModel: DashboardViewModel,
+    settings: UserSettings,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onAutoAuditChange: (Boolean) -> Unit,
+    onShowSplashChange: (Boolean) -> Unit,
+    onResetDefaults: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
     var selectedTab by rememberSaveable { mutableStateOf(CentinelaTab.AUDIT) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val uiState by dashboardViewModel.uiState.collectAsState()
+
+    BackHandler(enabled = showSettings) {
+        showSettings = false
+    }
 
     val currentRank = when (val state = uiState) {
         is DashboardUiState.Success -> state.report.rank
@@ -74,84 +85,114 @@ fun CentinelaShell(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BackgroundDark,
+        containerColor = colors.background,
         topBar = {
             Column {
                 TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Outlined.Shield,
-                                contentDescription = null,
-                                tint = AccentCyan,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = "Centinela",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = "Auditoría local · On-device",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = TextMuted
+                    navigationIcon = {
+                        if (showSettings) {
+                            IconButton(onClick = { showSettings = false }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = "Volver",
+                                    tint = colors.textPrimary
                                 )
                             }
                         }
                     },
-                    actions = {
-                        if (selectedTab == CentinelaTab.AUDIT) {
-                            IconButton(onClick = { dashboardViewModel.runAudit() }) {
+                    title = {
+                        if (showSettings) {
+                            Text(
+                                text = "Configuración",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.textPrimary
+                            )
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Refresh,
-                                    contentDescription = "Volver a auditar",
-                                    tint = AccentCyan
+                                    imageVector = Icons.Outlined.Shield,
+                                    contentDescription = null,
+                                    tint = colors.accent,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "Centinela",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = colors.textPrimary
+                                    )
+                                    Text(
+                                        text = "Auditoría local · On-device",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textMuted
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    actions = {
+                        if (!showSettings) {
+                            if (selectedTab == CentinelaTab.AUDIT) {
+                                IconButton(onClick = { dashboardViewModel.runAudit() }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Refresh,
+                                        contentDescription = "Volver a auditar",
+                                        tint = colors.accent
+                                    )
+                                }
+                            }
+                            IconButton(onClick = { showSettings = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Settings,
+                                    contentDescription = "Configuración",
+                                    tint = colors.textSecondary
                                 )
                             }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = BackgroundDark
+                        containerColor = colors.background
                     )
                 )
-                HorizontalDivider(color = SurfaceBorder, thickness = 1.dp)
+                HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
             }
         },
         bottomBar = {
-            Column {
-                HorizontalDivider(color = SurfaceBorder, thickness = 1.dp)
-                NavigationBar(
-                    containerColor = SurfaceDark,
-                    tonalElevation = 0.dp
-                ) {
-                    CentinelaTab.entries.forEach { tab ->
-                        val isSelected = selectedTab == tab
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { selectedTab = tab },
-                            icon = {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = tab.label,
-                                    modifier = Modifier.size(22.dp)
+            if (!showSettings) {
+                Column {
+                    HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
+                    NavigationBar(
+                        containerColor = colors.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        CentinelaTab.entries.forEach { tab ->
+                            val isSelected = selectedTab == tab
+                            NavigationBarItem(
+                                selected = isSelected,
+                                onClick = { selectedTab = tab },
+                                icon = {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = tab.label,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = colors.accent,
+                                    selectedTextColor = colors.accent,
+                                    indicatorColor = colors.accentSurface,
+                                    unselectedIconColor = colors.textMuted,
+                                    unselectedTextColor = colors.textMuted
                                 )
-                            },
-                            label = {
-                                Text(
-                                    text = tab.label,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = AccentCyan,
-                                selectedTextColor = AccentCyan,
-                                indicatorColor = AccentCyanSurface,
-                                unselectedIconColor = TextMuted,
-                                unselectedTextColor = TextMuted
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -162,15 +203,25 @@ fun CentinelaShell(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (selectedTab) {
-                CentinelaTab.AUDIT -> DashboardScreen(
-                    uiState = uiState,
-                    onRemedyClick = { context, action ->
-                        dashboardViewModel.executeRemedy(context, action)
-                    }
+            if (showSettings) {
+                SettingsScreen(
+                    settings = settings,
+                    onThemeModeChange = onThemeModeChange,
+                    onAutoAuditChange = onAutoAuditChange,
+                    onShowSplashChange = onShowSplashChange,
+                    onResetDefaults = onResetDefaults
                 )
-                CentinelaTab.RANKS -> RanksScreen(currentRank = currentRank)
-                CentinelaTab.GUIDE -> GuideScreen()
+            } else {
+                when (selectedTab) {
+                    CentinelaTab.AUDIT -> DashboardScreen(
+                        uiState = uiState,
+                        onRemedyClick = { context, action ->
+                            dashboardViewModel.executeRemedy(context, action)
+                        }
+                    )
+                    CentinelaTab.RANKS -> RanksScreen(currentRank = currentRank)
+                    CentinelaTab.GUIDE -> GuideScreen()
+                }
             }
         }
     }

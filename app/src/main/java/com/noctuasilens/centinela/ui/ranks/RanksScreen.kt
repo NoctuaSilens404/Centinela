@@ -29,25 +29,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.domain.model.UserRank
-import com.noctuasilens.centinela.ui.theme.AccentCyan
-import com.noctuasilens.centinela.ui.theme.AccentCyanSurface
-import com.noctuasilens.centinela.ui.theme.BackgroundDark
-import com.noctuasilens.centinela.ui.theme.SurfaceBorder
-import com.noctuasilens.centinela.ui.theme.SurfaceCard
-import com.noctuasilens.centinela.ui.theme.SurfaceElevated
-import com.noctuasilens.centinela.ui.theme.TextMuted
-import com.noctuasilens.centinela.ui.theme.TextPrimary
-import com.noctuasilens.centinela.ui.theme.TextSecondary
+import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 @Composable
 fun RanksScreen(
     currentRank: UserRank,
     modifier: Modifier = Modifier
 ) {
+    val colors = CentinelaThemeTokens.colors
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark),
+            .background(colors.background),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -55,13 +49,13 @@ fun RanksScreen(
             Text(
                 text = "Ruta de Progresión",
                 style = MaterialTheme.typography.headlineMedium,
-                color = TextPrimary
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Cinco niveles diseñados para construir hábitos reales de seguridad digital.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(6.dp))
         }
@@ -69,13 +63,13 @@ fun RanksScreen(
         items(UserRank.entries) { rank ->
             val isCurrent = rank == currentRank
             val isNextV1 = rank == UserRank.APRENDIZ
-            val borderColor = if (isCurrent) AccentCyan.copy(alpha = 0.5f) else SurfaceBorder
+            val borderColor = if (isCurrent) colors.accent.copy(alpha = 0.5f) else colors.surfaceBorder
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(SurfaceCard)
+                    .background(colors.surfaceCard)
                     .border(1.dp, borderColor, RoundedCornerShape(14.dp))
                     .padding(16.dp),
                 verticalAlignment = Alignment.Top
@@ -84,13 +78,13 @@ fun RanksScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isCurrent) AccentCyanSurface else SurfaceElevated),
+                        .background(if (isCurrent) colors.accentSurface else colors.surfaceElevated),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isCurrent) Icons.Outlined.Shield else Icons.Outlined.Lock,
                         contentDescription = null,
-                        tint = if (isCurrent) AccentCyan else TextMuted,
+                        tint = if (isCurrent) colors.accent else colors.textMuted,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -106,7 +100,7 @@ fun RanksScreen(
                         Text(
                             text = "${rank.levelNumber}. ${rank.title}",
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
 
                         val badgeLabel = when {
@@ -114,7 +108,7 @@ fun RanksScreen(
                             isNextV1 -> "Siguiente"
                             else -> "Hoja de ruta"
                         }
-                        val badgeColor = if (isCurrent) AccentCyan else TextMuted
+                        val badgeColor = if (isCurrent) colors.accent else colors.textMuted
 
                         Box(
                             modifier = Modifier
@@ -135,7 +129,7 @@ fun RanksScreen(
                     Text(
                         text = rank.subtitle,
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isCurrent) AccentCyan else TextSecondary
+                        color = if (isCurrent) colors.accent else colors.textSecondary
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -143,7 +137,7 @@ fun RanksScreen(
                     Text(
                         text = rank.focusDescription,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted
+                        color = colors.textMuted
                     )
                 }
             }

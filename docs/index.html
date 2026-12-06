@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noctua Security · Centinela — Ciberseguridad y Privacidad On-Device</title>
+  <meta name="description" content="Noctua Security desarrolla herramientas de privacidad local y educación en ciberseguridad. Conoce Centinela: auditoría real on-device para Android sin telemetría ni servidores externos." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Barra de navegación -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M54 23L76 30V52C76 66.5 66.2 78.5 54 84C41.8 78.5 32 66.5 32 52V30L54 23Z" stroke="#38BDF8" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M37 38L48 43L54 40L60 43L71 38" stroke="#F1F5F9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="45" cy="50" r="4.8" stroke="#38BDF8" stroke-width="3.5"/>
+            <circle cx="63" cy="50" r="4.8" stroke="#38BDF8" stroke-width="3.5"/>
+            <path d="M54 54L50.8 58.5L54 63L57.2 58.5Z" fill="#F1F5F9"/>
+          </svg>
+        </span>
+        <span>Noctua Security</span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#centinela">Centinela</a></li>
+          <li><a href="#privacidad">On-Device</a></li>
+          <li><a href="#caracteristicas">Características</a></li>
+          <li><a href="#roadmap">Roadmap</a></li>
+          <li><a href="#empresa">Noctua Security</a></li>
+          <li><a href="privacy.html">Privacidad</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-primary" href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Noctua Security · Estado actual: v0.1.0-alpha (Android)</div>
+          <h1>Ciberseguridad práctica, privada y verificable.</h1>
+          <p class="hero-lead">
+            Construimos un ecosistema de herramientas de seguridad local y educación digital accesible.
+            Nuestra primera aplicación, <strong>Centinela</strong>, audita la configuración real de tu teléfono Android
+            sin recopilar datos, sin telemetría y sin servidores externos.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">
+              Ver repositorio en GitHub
+            </a>
+            <a class="btn btn-secondary" href="#caracteristicas">
+              Explorar Centinela
+            </a>
+            <a class="btn btn-secondary" href="privacy.html">
+              Política On-Device
+            </a>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-card">
+              <div class="metric-value">10</div>
+              <div class="metric-label">Auditorías nativas activas</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">3 / 5</div>
+              <div class="metric-label">Niveles implementados</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">0</div>
+              <div class="metric-label">Permisos de Internet</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">MIT</div>
+              <div class="metric-label">Código abierto auditable</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Emblema de Centinela">
+          <svg width="164" height="164" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M54 16L82 26V52C82 70 70 84 54 91C38 84 26 70 26 52V26L54 16Z" fill="#0B1928" stroke="#38BDF8" stroke-width="3.6" stroke-linejoin="miter"/>
+            <path d="M54 22L76 30V52C76 66.5 66 78 54 84C42 78 32 66.5 32 52V30L54 22Z" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.6"/>
+            <path d="M29 30L49 41L54 38L59 41L79 30" stroke="#F1F5F9" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+            <circle cx="43" cy="47" r="7.5" stroke="#F1F5F9" stroke-width="2.5"/>
+            <circle cx="65" cy="47" r="7.5" stroke="#F1F5F9" stroke-width="2.5"/>
+            <circle cx="43" cy="47" r="4.2" stroke="#38BDF8" stroke-width="2"/>
+            <circle cx="65" cy="47" r="4.2" stroke="#38BDF8" stroke-width="2"/>
+            <circle cx="43" cy="47" r="2" fill="#F1F5F9"/>
+            <circle cx="65" cy="47" r="2" fill="#F1F5F9"/>
+            <path d="M54 50L49.5 56L54 63L58.5 56Z" fill="#F1F5F9"/>
+            <path d="M28 53C35 66 43 74 54 81M80 53C73 66 65 74 54 81" stroke="#F1F5F9" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <div class="app-name">CENTINELA</div>
+          <p class="motto">“La sabiduría es tu mejor defensa”</p>
+          <div class="sub-brand">By Noctua Security</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qué es Centinela y para quién está pensada -->
+    <section id="centinela">
+      <div class="container">
+        <div class="section-kicker">Producto Insignia</div>
+        <h2 class="section-title">¿Qué es Centinela y para quién está pensada?</h2>
+        <p class="section-desc">
+          Centinela es una aplicación móvil nativa para Android (desarrollada en Kotlin y Jetpack Compose)
+          que combina <strong>auditoría técnica real del sistema operativo</strong> con <strong>educación práctica paso a paso</strong>.
+          A diferencia de listas manuales o herramientas pasivas, Centinela verifica directamente mediante APIs nativas
+          si tu teléfono está realmente protegido.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="pill pill-cyan">Usuarios cotidianos</span>
+            <h3>Protección clara sin jerga técnica</h3>
+            <p>
+              Pensada para cualquier persona que desea resguardar sus cuentas bancarias, fotos, chats y privacidad
+              móvil con explicaciones claras de <em>por qué importa</em> cada ajuste y <em>cómo corregirlo paso a paso</em>.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-cyan">Profesionales y estudiantes</span>
+            <h3>Diagnóstico verificable y real</h3>
+            <p>
+              Ideal para quienes buscan medir objetivamente la postura de seguridad de su dispositivo Android,
+              adoptar estándares como DNS cifrado, gestores de contraseñas, 2FA sin SMS y revisar permisos anómalos.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-cyan">Familias y comunidades</span>
+            <h3>Cultura de higiene digital</h3>
+            <p>
+              Diseñada para convertir la seguridad en un hábito sostenible: reducir riesgos de robo físico,
+              <em>phishing</em>, <em>SIM Swapping</em> y aplicaciones maliciosas mediante progresión guiada.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Política 100% On-Device -->
+    <section id="privacidad">
+      <div class="container">
+        <div class="privacy-box">
+          <div>
+            <div class="section-kicker">Privacidad desde la base</div>
+            <h2 class="section-title">100% On-Device. Cero telemetría.</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 18px; font-size: 0.95rem;">
+              Una aplicación de ciberseguridad no debería pedirte que confíes ciegamente en servidores externos.
+              En Centinela, toda la auditoría, el cálculo de rangos, el generador de contraseñas y la generación de tarjetas
+              ocurren exclusivamente dentro de tu teléfono.
+            </p>
+            <a class="btn btn-primary" href="privacy.html">Leer Política de Privacidad completa</a>
+          </div>
+
+          <div class="privacy-guarantees">
+            <div class="guarantee-item">
+              <strong>Sin permiso INTERNET</strong>
+              <span>El manifiesto de Android no declara acceso a red; la app no puede enviar datos al exterior.</span>
+            </div>
+            <div class="guarantee-item">
+              <strong>Cero telemetría</strong>
+              <span>Sin Google Analytics, sin rastreadores, sin publicidad y sin perfiles de comportamiento.</span>
+            </div>
+            <div class="guarantee-item">
+              <strong>Sin cuentas ni nube</strong>
+              <span>No necesitas registrarte ni entregar tu correo. Tus preferencias y récords viven solo en tu equipo.</span>
+            </div>
+            <div class="guarantee-item">
+              <strong>Código abierto (MIT)</strong>
+              <span>Cualquier persona puede inspeccionar y auditar el código fuente completo en GitHub.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Características actuales dentro de la app -->
+    <section id="caracteristicas">
+      <div class="container">
+        <div class="section-kicker">Estado actual del repositorio (v0.1.0-alpha)</div>
+        <h2 class="section-title">Todo lo que ya incluye Centinela hoy</h2>
+        <p class="section-desc">
+          El proyecto cuenta actualmente con <strong>3 de los 5 niveles completamente operativos</strong> en Android
+          (10 verificaciones nativas concurrentes), fichas educativas completas, sistema de posición mundial,
+          temas adaptativos y recompensas desbloqueables.
+        </p>
+
+        <div class="grid-3">
+          <article class="card card-accent">
+            <span class="pill pill-green">Nivel 1 · Activo</span>
+            <h3>Polluelo — Primeros Pasos</h3>
+            <p>Higiene digital básica y defensa física del dispositivo.</p>
+            <ul class="clean-list">
+              <li>Bloqueo de pantalla con escala comparativa de seguridad y privacidad</li>
+              <li>Cifrado de almacenamiento interno (FBE)</li>
+              <li>Estado de Depuración USB (ADB)</li>
+              <li>Antigüedad de parches de seguridad del sistema</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent">
+            <span class="pill pill-green">Nivel 2 · Activo</span>
+            <h3>Aprendiz — Navegación y Privacidad</h3>
+            <p>Reducción de huella digital y control de credenciales.</p>
+            <ul class="clean-list">
+              <li>DNS Privado cifrado (DNS-over-TLS / DoT)</li>
+              <li>Auditoría inteligente de permisos anómalos según categoría de app</li>
+              <li>Detección de gestor de contraseñas / Autocompletado (ej. Bitwarden)</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent">
+            <span class="pill pill-green">Nivel 3 · Activo</span>
+            <h3>Vigilante — Datos y Redes</h3>
+            <p>Cifrado en tránsito, 2FA robusto y control de instalación.</p>
+            <ul class="clean-list">
+              <li>Verificación de túnel VPN cifrado activo</li>
+              <li>Detección de apps autenticadoras 2FA (TOTP) para sustituir SMS</li>
+              <li>Auditoría de apps con permiso de orígenes desconocidos (APKs)</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top: 16px;">
+          <article class="card">
+            <span class="pill pill-cyan">Experiencia y Educación</span>
+            <h3>Fichas educativas y evolución de rangos</h3>
+            <ul class="clean-list">
+              <li><strong>Diagnóstico visual claro:</strong> estado actual en verde (protegido) o rojo (requiere acción) en todos los rangos.</li>
+              <li><strong>Guías prácticas:</strong> secciones de <em>¿Por qué importa?</em>, <em>¿Qué verifica Centinela?</em>, escalas de menor a mayor seguridad y pasos concretos.</li>
+              <li><strong>5 emblemas evolutivos:</strong> el escudo del búho evoluciona de 1 pluma por lado en <em>Polluelo</em> hasta 5 plumas en <em>Gran Búho</em>.</li>
+              <li><strong>Posición mundial estimada:</strong> indicador de percentil (Top mundial) y récord personal guardado localmente.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-cyan">Recompensas y Arsenal</span>
+            <h3>Beneficios desbloqueables por nivel</h3>
+            <ul class="clean-list">
+              <li><strong>Temas Pro exclusivos:</strong> <em>AMOLED Puro</em>, <em>Terminal Sobrio</em>, <em>Noctua Gold</em> y <em>Platino</em> (además de Sistema, Oscuro y Claro).</li>
+              <li><strong>Tarjetas de Rango compartibles (1080×1350):</strong> descarga o comparte tu logro y posición mundial sin exponer datos del equipo.</li>
+              <li><strong>Fondos de pantalla AMOLED:</strong> wallpapers con emblema del rango y marco perimetral azul neón guardables en galería.</li>
+              <li><strong>Arsenal 100% offline:</strong> Generador de contraseñas (<code>SecureRandom</code>) y Protocolo táctico ante robo de celular.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visión y Roadmap -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-kicker">Visión y Plan de Evolución</div>
+        <h2 class="section-title">Metas a corto, mediano y largo plazo</h2>
+        <p class="section-desc">
+          El desarrollo avanza por fases verificables directamente en el repositorio público de GitHub,
+          priorizando estabilidad técnica, rigor en ciberseguridad y privacidad real.
+        </p>
+
+        <div class="roadmap-grid">
+          <article class="card card-accent">
+            <span class="pill pill-green">Corto plazo · En curso</span>
+            <h3>Consolidación v1.0 en Android</h3>
+            <ul class="clean-list">
+              <li>Pruebas unitarias y verificación exhaustiva en dispositivos físicos Android (API 26–34).</li>
+              <li>Estabilización de los Niveles 1, 2 y 3 junto con el sistema de recompensas y tarjetas.</li>
+              <li>Publicación del primer instalador estable (APK) en <strong>GitHub Releases</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-cyan">Mediano plazo</span>
+            <h3>Niveles 4 y 5 + Distribución abierta</h3>
+            <ul class="clean-list">
+              <li><strong>Nivel 4 · Centinela:</strong> hardening avanzado, limpiador local de metadatos EXIF y modo discreto / cambio de ícono.</li>
+              <li><strong>Nivel 5 · Gran Búho:</strong> protocolos de contingencia familiar, cultura digital y certificado oficial Top 1%.</li>
+              <li>Publicación en <strong>F-Droid</strong> y <strong>Google Play</strong> con auditoría transparente.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-muted">Largo plazo</span>
+            <h3>Multiplataforma y ecosistema Noctua</h3>
+            <ul class="clean-list">
+              <li>Expansión de Centinela a escritorio (<strong>Linux</strong> y <strong>Windows</strong>) y <strong>iOS</strong>.</li>
+              <li>Nuevas utilidades especializadas en privacidad local y protección digital cotidiana.</li>
+              <li>Academia y recursos abiertos de educación en ciberseguridad bajo <strong>Noctua Security</strong>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre Noctua Security -->
+    <section id="empresa">
+      <div class="container">
+        <div class="section-kicker">Sobre la iniciativa</div>
+        <h2 class="section-title">Noctua Security: el ecosistema que estamos construyendo</h2>
+        <p class="section-desc">
+          <strong>Noctua Security</strong> es una iniciativa impulsada por <strong>René Omar Acosta</strong> con la visión
+          de convertirse en una empresa independiente de ciberseguridad centrada en el usuario final:
+          herramientas honestas, diseño profesional sin ruido y educación práctica que realmente eleve el nivel de defensa digital de las personas.
+        </p>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>Herramientas privacy-first</h3>
+            <p>
+              Cada producto del futuro ecosistema Noctua Security partirá de la misma premisa:
+              procesamiento local siempre que sea técnicamente posible, arquitectura auditable y cero monetización de datos personales.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Educación como primera defensa</h3>
+            <p>
+              Creemos que la seguridad es un hábito, no un producto mágico. Por eso cada herramienta
+              integrará conocimiento práctico para que el usuario entienda los riesgos reales y tome mejores decisiones digitales.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Noctua Security</strong> · Centinela (v0.1.0-alpha) · Desarrollado por René Omar Acosta · Licencia MIT
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">Repositorio GitHub</a>
+        <a href="https://github.com/RacostaM4/Centinela/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+        <a href="privacy.html">Política de Privacidad</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

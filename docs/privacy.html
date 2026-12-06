@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad · Centinela (Noctua Security)</title>
+  <meta name="description" content="Política de privacidad oficial de Centinela by Noctua Security: procesamiento 100% on-device, sin telemetría, sin cuentas y sin servidores externos." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M54 23L76 30V52C76 66.5 66.2 78.5 54 84C41.8 78.5 32 66.5 32 52V30L54 23Z" stroke="#38BDF8" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M37 38L48 43L54 40L60 43L71 38" stroke="#F1F5F9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="45" cy="50" r="4.8" stroke="#38BDF8" stroke-width="3.5"/>
+            <circle cx="63" cy="50" r="4.8" stroke="#38BDF8" stroke-width="3.5"/>
+            <path d="M54 54L50.8 58.5L54 63L57.2 58.5Z" fill="#F1F5F9"/>
+          </svg>
+        </span>
+        <span>Noctua Security</span>
+      </a>
+
+      <a class="btn btn-secondary" href="index.html">← Volver al inicio</a>
+    </div>
+  </header>
+
+  <main>
+    <section style="padding: 56px 0;">
+      <div class="container" style="max-width: 780px;">
+        <div class="section-kicker">Privacidad verificable</div>
+        <h1 class="section-title" style="font-size: 2rem;">Política de Privacidad de Centinela</h1>
+        <p class="section-desc" style="margin-bottom: 28px;">
+          Última actualización: diciembre de 2026 · Responsable: Noctua Security (René Omar Acosta).
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <article class="card card-accent">
+            <h3>1. Resumen ejecutivo: 100% On-Device</h3>
+            <p>
+              <strong>Centinela no recopila, almacena en la nube, transmite ni vende ningún dato personal o técnico de tu dispositivo.</strong>
+              Toda auditoría de seguridad se ejecuta exclusivamente de forma local en tu teléfono Android.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>2. Sin permiso de Internet ni servidores externos</h3>
+            <p>
+              La aplicación no solicita el permiso <code>android.permission.INTERNET</code> en su archivo <code>AndroidManifest.xml</code>.
+              Esto garantiza a nivel de sistema operativo que la app no establece conexiones con servidores de terceros,
+              no incluye SDKs de publicidad ni utiliza herramientas de telemetría o analíticas.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>3. Uso de permisos del sistema Android</h3>
+            <ul class="clean-list">
+              <li><code>ACCESS_NETWORK_STATE</code>: Se utiliza únicamente para leer localmente si el dispositivo tiene activo DNS Privado (DoT) o un túnel VPN. No concede acceso a Internet.</li>
+              <li><code>QUERY_ALL_PACKAGES</code>: Se utiliza exclusivamente en local para auditar permisos anómalos, apps autenticadoras 2FA y permisos de instalación de fuentes desconocidas. La lista de apps jamás sale del dispositivo.</li>
+              <li><code>MediaStore</code>: Se utiliza únicamente cuando el usuario elige explícitamente guardar una Tarjeta de Rango o un Fondo de pantalla AMOLED en su galería local.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>4. Datos almacenados localmente</h3>
+            <p>
+              Tus preferencias de apariencia (tema seleccionado, pantalla de inicio, re-auditoría automática) y tu récord local de progreso
+              se guardan únicamente en el almacenamiento privado de la app (<code>SharedPreferences</code>) con <code>android:allowBackup="false"</code>.
+              Al desinstalar la aplicación, dichos datos se eliminan por completo.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>5. Transparencia y código abierto</h3>
+            <p>
+              Centinela se distribuye bajo Licencia MIT. Puedes verificar cada línea de código y permiso declarado en el repositorio oficial:
+              <a href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">github.com/RacostaM4/Centinela</a>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Noctua Security</strong> · Centinela · Política 100% On-Device</div>
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

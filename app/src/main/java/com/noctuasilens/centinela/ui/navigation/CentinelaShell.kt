@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.data.preferences.ThemeMode
+import com.noctuasilens.centinela.data.preferences.UserProgress
 import com.noctuasilens.centinela.data.preferences.UserSettings
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.dashboard.DashboardScreen
@@ -63,6 +64,7 @@ private enum class CentinelaTab(
 fun CentinelaShell(
     dashboardViewModel: DashboardViewModel,
     settings: UserSettings,
+    progress: UserProgress,
     onThemeModeChange: (ThemeMode) -> Unit,
     onAutoAuditChange: (Boolean) -> Unit,
     onShowSplashChange: (Boolean) -> Unit,
@@ -78,10 +80,8 @@ fun CentinelaShell(
         showSettings = false
     }
 
-    val currentRank = when (val state = uiState) {
-        is DashboardUiState.Success -> state.report.rank
-        else -> UserRank.POLLUELO
-    }
+    val currentReport = (uiState as? DashboardUiState.Success)?.report
+    val currentRank = currentReport?.rank ?: UserRank.POLLUELO
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -219,7 +219,11 @@ fun CentinelaShell(
                             dashboardViewModel.executeRemedy(context, action)
                         }
                     )
-                    CentinelaTab.RANKS -> RanksScreen(currentRank = currentRank)
+                    CentinelaTab.RANKS -> RanksScreen(
+                        currentRank = currentRank,
+                        report = currentReport,
+                        progress = progress
+                    )
                     CentinelaTab.GUIDE -> GuideScreen()
                 }
             }

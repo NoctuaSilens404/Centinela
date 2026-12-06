@@ -30,7 +30,7 @@ class ScreenLockAuditor : SecurityAuditor {
         ),
         securityScale = listOf(
             "Patrón (Menor seguridad)" to "El trazo puede deducirse con facilidad por el rastro o marcas de grasa que dejan los dedos sobre la pantalla, además de ser fácil de memorizar al observarlo.",
-            "PIN numérico (Seguridad básica)" to "Al estar limitado únicamente a números (habitualmente de 4 o 6 dígitos), ofrece un margen de combinaciones reducido frente a intentos de adivinación.",
+            "PIN numérico (Seguridad básica)" to "Al estar limitado únicamente a números (habitualmente de 4 o 6 dígitos), ofrece un margen de combinaciones reducido. Además, usar dígitos repetidos (0000, 1111), secuencias (1234) o fechas de cumpleaños —fáciles de obtener mediante ingeniería social— vuelve el PIN tan predecible que equivale prácticamente a no tener bloqueo.",
             "Biometría: huella o rostro (Conveniente, menor privacidad física)" to "Resulta muy práctica en el uso diario, pero los rasgos biométricos no son información privada: ante un escenario de coacción física o requerimiento externo, tu dedo o tu rostro pueden usarse para desbloquear el equipo sin tu consentimiento activo.",
             "Contraseña alfanumérica larga (Máxima seguridad y privacidad)" to "Es la opción más sólida: más de 8 caracteres combinando mayúsculas, minúsculas, números y signos. Además, al ser un dato que solo reside en tu memoria, forma parte de tu privacidad y cuenta con mayor resguardo frente a requerimientos para revelar información personal."
         )

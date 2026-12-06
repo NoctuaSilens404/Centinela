@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val userSettings by appPreferences.settings.collectAsState()
+            val userProgress by dashboardViewModel.userProgress.collectAsState()
 
             CentinelaTheme(themeMode = userSettings.themeMode) {
                 var showSplash by rememberSaveable {
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         CentinelaShell(
                             dashboardViewModel = dashboardViewModel,
                             settings = userSettings,
+                            progress = userProgress,
                             onThemeModeChange = appPreferences::setThemeMode,
                             onAutoAuditChange = appPreferences::setAutoAuditOnResume,
                             onShowSplashChange = appPreferences::setShowSplashOnLaunch,

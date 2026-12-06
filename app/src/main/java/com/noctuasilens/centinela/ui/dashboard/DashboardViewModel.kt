@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.noctuasilens.centinela.core.security.AuditEngine
+import com.noctuasilens.centinela.data.preferences.AppPreferences
 import com.noctuasilens.centinela.domain.model.AuditReport
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,9 @@ class DashboardViewModel(
 ) : AndroidViewModel(application) {
 
     private val auditEngine = AuditEngine()
+    private val appPreferences = AppPreferences(application.applicationContext)
+
+    val userProgress = appPreferences.progress
 
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -40,6 +44,11 @@ class DashboardViewModel(
             _uiState.value = DashboardUiState.Loading
             try {
                 val report = auditEngine.audit(getApplication())
+                appPreferences.recordAuditResult(
+                    rankLevel = report.rank.levelNumber,
+                    securityScore = report.securityScore,
+                    timestamp = report.timestamp
+                )
                 _uiState.value = DashboardUiState.Success(report)
             } catch (e: Exception) {
                 _uiState.value = DashboardUiState.Error(

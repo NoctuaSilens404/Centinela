@@ -10,10 +10,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = OwlGold,
+    primary = AccentCyan,
     onPrimary = BackgroundDark,
-    primaryContainer = OwlGoldDark,
-    onPrimaryContainer = OwlGoldLight,
+    primaryContainer = AccentCyanSurface,
+    onPrimaryContainer = AccentCyan,
     secondary = SecurityGreen,
     onSecondary = BackgroundDark,
     background = BackgroundDark,
@@ -22,7 +22,7 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = TextPrimary,
     surfaceVariant = SurfaceCard,
     onSurfaceVariant = TextSecondary,
-    outline = SurfaceCardBorder
+    outline = SurfaceBorder
 )
 
 @Composable
@@ -35,9 +35,13 @@ fun CentinelaTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window
             if (window != null) {
+                @Suppress("DEPRECATION")
                 window.statusBarColor = colorScheme.background.toArgb()
-                window.navigationBarColor = colorScheme.background.toArgb()
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = SurfaceDark.toArgb()
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = false
+                controller.isAppearanceLightNavigationBars = false
             }
         }
     }

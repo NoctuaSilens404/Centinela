@@ -4,7 +4,48 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Escudo exterior -->
     <path
-        android:fillColor="#E5A93B"
-        android:pathData="M54,20 C38,20 28,32 28,48 C28,68 44,84 54,88 C64,84 80,68 80,48 C80,32 70,20 54,20 Z M42,48 C39,48 36,45 36,42 C36,39 39,36 42,36 C45,36 48,39 48,42 C48,45 45,48 42,48 Z M66,48 C63,48 60,45 60,42 C60,39 63,36 66,36 C69,36 72,39 72,42 C72,45 69,48 66,48 Z M54,64 L48,54 L60,54 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:pathData="M54,23 L76,30 L76,52 C76,66.5 66.2,78.5 54,84 C41.8,78.5 32,66.5 32,52 L32,30 Z" />
+    <!-- Cejas del búho -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M37,38 L48,43 L54,40 L60,43 L71,38" />
+    <!-- Ojo izquierdo -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="2.4"
+        android:pathData="M45,45 a4.8,4.8 0 1,0 0,9.6 a4.8,4.8 0 1,0 0,-9.6" />
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M45,48.2 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2" />
+    <!-- Ojo derecho -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="2.4"
+        android:pathData="M63,45 a4.8,4.8 0 1,0 0,9.6 a4.8,4.8 0 1,0 0,-9.6" />
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M63,48.2 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2" />
+    <!-- Pico -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M54,53 L50.8,57.5 L54,62 L57.2,57.5 Z" />
+    <!-- Alas plegadas dentro del escudo -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M35,54 C40,62 46,69 54,75 M73,54 C68,62 62,69 54,75" />
 </vector>

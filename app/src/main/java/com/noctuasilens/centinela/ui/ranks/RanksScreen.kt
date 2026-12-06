@@ -1,8 +1,10 @@
 package com.noctuasilens.centinela.ui.ranks
 
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,44 +15,92 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.rewards.WallpaperGenerator
+import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserProgress
 import com.noctuasilens.centinela.domain.model.AuditReport
+import com.noctuasilens.centinela.domain.model.RankReward
+import com.noctuasilens.centinela.domain.model.RewardKind
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.domain.model.calculateGlobalStanding
+import com.noctuasilens.centinela.domain.model.rewardsForRank
 import com.noctuasilens.centinela.ui.ranks.components.RankEmblem
+import com.noctuasilens.centinela.ui.rewards.EmergencyProtocolSheet
+import com.noctuasilens.centinela.ui.rewards.PasswordGeneratorSheet
+import com.noctuasilens.centinela.ui.rewards.RankCardPreviewSheet
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+import kotlinx.coroutines.launch
 
 @Composable
 fun RanksScreen(
     currentRank: UserRank,
     report: AuditReport?,
     progress: UserProgress,
+    activeThemeMode: ThemeMode,
+    onApplyTheme: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val standing = calculateGlobalStanding(report)
     val animatedPercentile by animateFloatAsState(
         targetValue = standing.aheadOfPercent / 100f,
         label = "globalPercentileAnimation"
     )
+
+    val effectiveUnlockedLevel = maxOf(currentRank.levelNumber, progress.highestRankLevel)
+
+    var showPasswordGenerator by remember { mutableStateOf(false) }
+    var showEmergencyProtocol by remember { mutableStateOf(false) }
+    var rankCardPreviewTarget by remember { mutableStateOf<UserRank?>(null) }
+
+    if (showPasswordGenerator) {
+        PasswordGeneratorSheet(onDismiss = { showPasswordGenerator = false })
+    }
+    if (showEmergencyProtocol) {
+        EmergencyProtocolSheet(onDismiss = { showEmergencyProtocol = false })
+    }
+    rankCardPreviewTarget?.let { targetRank ->
+        RankCardPreviewSheet(
+            rank = targetRank,
+            standing = standing,
+            onDismiss = { rankCardPreviewTarget = null }
+        )
+    }
 
     LazyColumn(
         modifier = modifier
@@ -154,13 +204,13 @@ fun RanksScreen(
 
         item {
             Text(
-                text = "Evolución de Rangos",
+                text = "Evolución de Rangos y Recompensas",
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Cada nivel fortalece tu escudo y te coloca por delante de millones de usuarios.",
+                text = "Cada nivel fortalece tu escudo y desbloquea herramientas, temas y fondos exclusivos.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -169,8 +219,10 @@ fun RanksScreen(
         items(UserRank.entries) { rank ->
             val isCompleted = rank.levelNumber < currentRank.levelNumber
             val isCurrent = rank == currentRank
-            val isAvailableNext = rank == UserRank.APRENDIZ && currentRank == UserRank.POLLUELO
+            val isAvailable = rank.levelNumber <= 3 && !isCurrent && !isCompleted
+            val isUnlocked = effectiveUnlockedLevel >= rank.levelNumber
             val isHighlighted = isCurrent || isCompleted
+            val rewards = rewardsForRank(rank)
 
             val borderColor = when {
                 isCurrent -> colors.accent.copy(alpha = 0.55f)
@@ -178,73 +230,238 @@ fun RanksScreen(
                 else -> colors.surfaceBorder
             }
 
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(colors.surfaceCard)
                     .border(1.dp, borderColor, RoundedCornerShape(14.dp))
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(16.dp)
             ) {
-                RankEmblem(
-                    rank = rank,
-                    isActive = isHighlighted,
-                    size = 54.dp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RankEmblem(
+                        rank = rank,
+                        isActive = isHighlighted,
+                        size = 54.dp
+                    )
 
-                Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(14.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "${rank.levelNumber}. ${rank.title}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.textPrimary
-                        )
-
-                        val (badgeLabel, badgeColor) = when {
-                            isCompleted -> "Superado" to colors.securityGreen
-                            isCurrent -> "Activo" to colors.accent
-                            isAvailableNext -> "Disponible" to colors.accent
-                            else -> "Próximamente" to colors.textMuted
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(badgeColor.copy(alpha = 0.12f))
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = badgeLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = badgeColor
+                                text = "${rank.levelNumber}. ${rank.title}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.textPrimary
+                            )
+
+                            val (badgeLabel, badgeColor) = when {
+                                isCompleted -> "Superado" to colors.securityGreen
+                                isCurrent -> "Activo" to colors.accent
+                                isAvailable -> "Disponible" to colors.accent
+                                else -> "Próximamente" to colors.textMuted
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(badgeColor.copy(alpha = 0.12f))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = badgeLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = badgeColor
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = "${rank.subtitle} · Supera al ${rank.benchmarkAheadPercent}% mundial",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isHighlighted) colors.accent else colors.textSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = rank.focusDescription,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted
+                        )
+                    }
+                }
+
+                if (rewards.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = if (isUnlocked) "RECOMPENSAS DESBLOQUEADAS" else "RECOMPENSAS AL ALCANZAR ESTE NIVEL",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp
+                        ),
+                        color = if (isUnlocked) colors.accent else colors.textMuted
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rewards.forEach { reward ->
+                            RewardRow(
+                                reward = reward,
+                                isUnlocked = isUnlocked,
+                                isThemeApplied = reward.themeMode != null && reward.themeMode == activeThemeMode,
+                                onClick = {
+                                    if (!isUnlocked) {
+                                        Toast.makeText(
+                                            context,
+                                            "Se desbloquea al alcanzar el rango ${rank.title}",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        return@RewardRow
+                                    }
+
+                                    when (reward.kind) {
+                                        RewardKind.THEME -> {
+                                            reward.themeMode?.let { mode ->
+                                                onApplyTheme(mode)
+                                                Toast.makeText(
+                                                    context,
+                                                    "Tema '${mode.label}' activado",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+                                        RewardKind.PASSWORD_GENERATOR -> {
+                                            showPasswordGenerator = true
+                                        }
+                                        RewardKind.EMERGENCY_PROTOCOL -> {
+                                            showEmergencyProtocol = true
+                                        }
+                                        RewardKind.SHARE_RANK_CARD -> {
+                                            rankCardPreviewTarget = rank
+                                        }
+                                        RewardKind.WALLPAPER -> {
+                                            scope.launch {
+                                                val result = WallpaperGenerator.saveRankWallpaper(context, rank)
+                                                result.onSuccess { fileName ->
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Fondo guardado en Galería/Centinela ($fileName)",
+                                                        Toast.LENGTH_LONG
+                                                    ).show()
+                                                }.onFailure {
+                                                    Toast.makeText(
+                                                        context,
+                                                        "No se pudo guardar el fondo en la galería",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            }
+                                        }
+                                        RewardKind.COMING_SOON_TOOL -> {
+                                            Toast.makeText(
+                                                context,
+                                                "Disponible en la próxima actualización de Centinela",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = "${rank.subtitle} · Supera al ${rank.benchmarkAheadPercent}% mundial",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isHighlighted) colors.accent else colors.textSecondary
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = rank.focusDescription,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textMuted
-                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RewardRow(
+    reward: RankReward,
+    isUnlocked: Boolean,
+    isThemeApplied: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = CentinelaThemeTokens.colors
+    val icon = when (reward.kind) {
+        RewardKind.THEME -> Icons.Outlined.Palette
+        RewardKind.WALLPAPER -> Icons.Outlined.Wallpaper
+        RewardKind.PASSWORD_GENERATOR -> Icons.Outlined.Password
+        RewardKind.EMERGENCY_PROTOCOL -> Icons.Outlined.Shield
+        RewardKind.SHARE_RANK_CARD -> Icons.Outlined.Share
+        RewardKind.COMING_SOON_TOOL -> Icons.Outlined.Lock
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.surfaceElevated)
+            .border(
+                1.dp,
+                if (isUnlocked) colors.accent.copy(alpha = 0.22f) else colors.surfaceBorder,
+                RoundedCornerShape(10.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = if (isUnlocked) icon else Icons.Outlined.Lock,
+            contentDescription = null,
+            tint = if (isUnlocked) colors.accent else colors.textMuted,
+            modifier = Modifier.size(18.dp)
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = reward.title,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isUnlocked) colors.textPrimary else colors.textSecondary
+            )
+            Text(
+                text = reward.description,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textMuted
+            )
+        }
+
+        if (isThemeApplied) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Outlined.CheckCircle,
+                contentDescription = "Activo",
+                tint = colors.securityGreen,
+                modifier = Modifier.size(18.dp)
+            )
+        } else if (isUnlocked && reward.kind != RewardKind.COMING_SOON_TOOL) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = when (reward.kind) {
+                    RewardKind.THEME -> "Aplicar"
+                    RewardKind.WALLPAPER -> "Guardar"
+                    RewardKind.SHARE_RANK_CARD -> "Compartir"
+                    else -> "Abrir"
+                },
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.accent
+            )
         }
     }
 }

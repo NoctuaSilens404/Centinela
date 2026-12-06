@@ -73,6 +73,7 @@ fun calculateGlobalStanding(report: AuditReport?): GlobalStanding {
 
     val pollueloChecks = report.checks.filter { it.rank == UserRank.POLLUELO }
     val aprendizChecks = report.checks.filter { it.rank == UserRank.APRENDIZ }
+    val vigilanteChecks = report.checks.filter { it.rank == UserRank.VIGILANTE }
 
     val pollueloRatio = if (pollueloChecks.isEmpty()) 0f else {
         pollueloChecks.count { it.status == CheckStatus.SECURE }.toFloat() / pollueloChecks.size
@@ -80,16 +81,20 @@ fun calculateGlobalStanding(report: AuditReport?): GlobalStanding {
     val aprendizRatio = if (aprendizChecks.isEmpty()) 0f else {
         aprendizChecks.count { it.status == CheckStatus.SECURE }.toFloat() / aprendizChecks.size
     }
+    val vigilanteRatio = if (vigilanteChecks.isEmpty()) 0f else {
+        vigilanteChecks.count { it.status == CheckStatus.SECURE }.toFloat() / vigilanteChecks.size
+    }
 
-    // Escala progresiva: 15% base + hasta 45% por Polluelo (60%) + hasta 26% por Aprendiz (86%)
-    val ahead = (15 + (pollueloRatio * 45f) + (aprendizRatio * 26f))
+    // Escala progresiva: 15% base + Polluelo (40%) + Aprendiz (25%) + Vigilante (13%) -> hasta 93%
+    val ahead = (15 + (pollueloRatio * 40f) + (aprendizRatio * 25f) + (vigilanteRatio * 13f))
         .toInt()
-        .coerceIn(15, 86)
+        .coerceIn(15, 93)
     val top = (100 - ahead).coerceAtLeast(1)
 
     val summary = when {
-        ahead >= 80 -> "Perteneces a la minoría que protege activamente su red, credenciales y permisos."
-        ahead >= 60 -> "Ya superas a la mayoría en higiene básica. Completa Aprendiz para entrar al Top 15%."
+        ahead >= 88 -> "Nivel élite: proteges tu dispositivo, red, contraseñas, 2FA y fuentes de instalación."
+        ahead >= 75 -> "Perteneces a la minoría que protege activamente su red, credenciales y permisos."
+        ahead >= 55 -> "Ya superas a la mayoría en higiene básica. Completa Aprendiz y Vigilante para entrar al Top 10%."
         else -> "Cada verificación completada reduce tu exposición y te coloca por delante del promedio global."
     }
 

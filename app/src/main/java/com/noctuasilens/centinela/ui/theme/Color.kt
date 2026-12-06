@@ -2,7 +2,7 @@ package com.noctuasilens.centinela.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// --- Modo Oscuro (Pizarra profunda + Cian técnico) ---
+// --- Modo Oscuro base (Pizarra profunda + Cian técnico) ---
 val BackgroundDark = Color(0xFF0A0E14)
 val SurfaceDark = Color(0xFF10161F)
 val SurfaceCardDark = Color(0xFF151D28)
@@ -29,6 +29,16 @@ val AccentCyanSurfaceLight = Color(0x140284C7)
 val TextPrimaryLight = Color(0xFF0F172A)
 val TextSecondaryLight = Color(0xFF475569)
 val TextMutedLight = Color(0xFF64748B)
+
+// --- Temas Pro Desbloqueables ---
+val AccentTerminal = Color(0xFF22C55E)
+val AccentTerminalSurface = Color(0x1A22C55E)
+
+val AccentNoctuaGold = Color(0xFFE5A93B)
+val AccentNoctuaGoldSurface = Color(0x1AE5A93B)
+
+val AccentPlatinum = Color(0xFFE2E8F0)
+val AccentPlatinumSurface = Color(0x1AE2E8F0)
 
 // --- Estados semánticos compartidos ---
 val SecurityGreen = Color(0xFF10B981)

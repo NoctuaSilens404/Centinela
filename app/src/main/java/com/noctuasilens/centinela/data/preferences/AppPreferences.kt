@@ -5,10 +5,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("Sistema"),
-    DARK("Oscuro"),
-    LIGHT("Claro")
+enum class ThemeMode(
+    val label: String,
+    val requiredRankLevel: Int = 1
+) {
+    SYSTEM("Sistema", 1),
+    DARK("Oscuro", 1),
+    LIGHT("Claro", 1),
+    AMOLED("AMOLED Puro", 2),
+    TERMINAL("Terminal", 3),
+    NOCTUA_GOLD("Noctua Gold", 4),
+    PLATINUM("Platino", 5);
+
+    val isProTheme: Boolean
+        get() = requiredRankLevel > 1
 }
 
 data class UserSettings(

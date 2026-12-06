@@ -206,6 +206,7 @@ fun CentinelaShell(
             if (showSettings) {
                 SettingsScreen(
                     settings = settings,
+                    unlockedRankLevel = maxOf(currentRank.levelNumber, progress.highestRankLevel),
                     onThemeModeChange = onThemeModeChange,
                     onAutoAuditChange = onAutoAuditChange,
                     onShowSplashChange = onShowSplashChange,
@@ -222,7 +223,9 @@ fun CentinelaShell(
                     CentinelaTab.RANKS -> RanksScreen(
                         currentRank = currentRank,
                         report = currentReport,
-                        progress = progress
+                        progress = progress,
+                        activeThemeMode = settings.themeMode,
+                        onApplyTheme = onThemeModeChange
                     )
                     CentinelaTab.GUIDE -> GuideScreen()
                 }

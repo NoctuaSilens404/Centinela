@@ -68,6 +68,44 @@ private val LightCentinelaColors = CentinelaColors(
     isDark = false
 )
 
+private val AmoledCentinelaColors = DarkCentinelaColors.copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF05070A),
+    surfaceCard = Color(0xFF0B0F14),
+    surfaceElevated = Color(0xFF121821),
+    surfaceBorder = Color(0xFF1D2736)
+)
+
+private val TerminalCentinelaColors = DarkCentinelaColors.copy(
+    background = Color(0xFF070B08),
+    surface = Color(0xFF0C120E),
+    surfaceCard = Color(0xFF111A14),
+    surfaceElevated = Color(0xFF17241B),
+    surfaceBorder = Color(0xFF1F3325),
+    accent = AccentTerminal,
+    accentSurface = AccentTerminalSurface
+)
+
+private val NoctuaGoldCentinelaColors = DarkCentinelaColors.copy(
+    background = Color(0xFF0B0C10),
+    surface = Color(0xFF12141A),
+    surfaceCard = Color(0xFF171A21),
+    surfaceElevated = Color(0xFF1F232C),
+    surfaceBorder = Color(0xFF2B303B),
+    accent = AccentNoctuaGold,
+    accentSurface = AccentNoctuaGoldSurface
+)
+
+private val PlatinumCentinelaColors = DarkCentinelaColors.copy(
+    background = Color(0xFF090A0C),
+    surface = Color(0xFF111317),
+    surfaceCard = Color(0xFF16181D),
+    surfaceElevated = Color(0xFF1F2229),
+    surfaceBorder = Color(0xFF2D313B),
+    accent = AccentPlatinum,
+    accentSurface = AccentPlatinumSurface
+)
+
 val LocalCentinelaColors = staticCompositionLocalOf { DarkCentinelaColors }
 
 object CentinelaThemeTokens {
@@ -76,51 +114,55 @@ object CentinelaThemeTokens {
         get() = LocalCentinelaColors.current
 }
 
-private val DarkMaterialScheme = darkColorScheme(
-    primary = AccentCyanDark,
-    onPrimary = BackgroundDark,
-    primaryContainer = AccentCyanSurfaceDark,
-    onPrimaryContainer = AccentCyanDark,
-    secondary = SecurityGreen,
-    onSecondary = BackgroundDark,
-    background = BackgroundDark,
-    onBackground = TextPrimaryDark,
-    surface = SurfaceDark,
-    onSurface = TextPrimaryDark,
-    surfaceVariant = SurfaceCardDark,
-    onSurfaceVariant = TextSecondaryDark,
-    outline = SurfaceBorderDark
-)
-
-private val LightMaterialScheme = lightColorScheme(
-    primary = AccentCyanLight,
-    onPrimary = Color.White,
-    primaryContainer = AccentCyanSurfaceLight,
-    onPrimaryContainer = AccentCyanLight,
-    secondary = SecurityGreenDarkText,
-    onSecondary = Color.White,
-    background = BackgroundLight,
-    onBackground = TextPrimaryLight,
-    surface = SurfaceLight,
-    onSurface = TextPrimaryLight,
-    surfaceVariant = SurfaceCardLight,
-    onSurfaceVariant = TextSecondaryLight,
-    outline = SurfaceBorderLight
-)
-
 @Composable
 fun CentinelaTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
     content: @Composable () -> Unit
 ) {
-    val useDarkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
+    val systemDark = isSystemInDarkTheme()
+    val centinelaColors = when (themeMode) {
+        ThemeMode.SYSTEM -> if (systemDark) DarkCentinelaColors else LightCentinelaColors
+        ThemeMode.DARK -> DarkCentinelaColors
+        ThemeMode.LIGHT -> LightCentinelaColors
+        ThemeMode.AMOLED -> AmoledCentinelaColors
+        ThemeMode.TERMINAL -> TerminalCentinelaColors
+        ThemeMode.NOCTUA_GOLD -> NoctuaGoldCentinelaColors
+        ThemeMode.PLATINUM -> PlatinumCentinelaColors
     }
 
-    val centinelaColors = if (useDarkTheme) DarkCentinelaColors else LightCentinelaColors
-    val materialScheme = if (useDarkTheme) DarkMaterialScheme else LightMaterialScheme
+    val materialScheme = if (centinelaColors.isDark) {
+        darkColorScheme(
+            primary = centinelaColors.accent,
+            onPrimary = centinelaColors.background,
+            primaryContainer = centinelaColors.accentSurface,
+            onPrimaryContainer = centinelaColors.accent,
+            secondary = centinelaColors.securityGreen,
+            onSecondary = centinelaColors.background,
+            background = centinelaColors.background,
+            onBackground = centinelaColors.textPrimary,
+            surface = centinelaColors.surface,
+            onSurface = centinelaColors.textPrimary,
+            surfaceVariant = centinelaColors.surfaceCard,
+            onSurfaceVariant = centinelaColors.textSecondary,
+            outline = centinelaColors.surfaceBorder
+        )
+    } else {
+        lightColorScheme(
+            primary = centinelaColors.accent,
+            onPrimary = Color.White,
+            primaryContainer = centinelaColors.accentSurface,
+            onPrimaryContainer = centinelaColors.accent,
+            secondary = centinelaColors.securityGreen,
+            onSecondary = Color.White,
+            background = centinelaColors.background,
+            onBackground = centinelaColors.textPrimary,
+            surface = centinelaColors.surface,
+            onSurface = centinelaColors.textPrimary,
+            surfaceVariant = centinelaColors.surfaceCard,
+            onSurfaceVariant = centinelaColors.textSecondary,
+            outline = centinelaColors.surfaceBorder
+        )
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -132,8 +174,8 @@ fun CentinelaTheme(
                 @Suppress("DEPRECATION")
                 window.navigationBarColor = centinelaColors.surface.toArgb()
                 val controller = WindowCompat.getInsetsController(window, view)
-                controller.isAppearanceLightStatusBars = !useDarkTheme
-                controller.isAppearanceLightNavigationBars = !useDarkTheme
+                controller.isAppearanceLightStatusBars = !centinelaColors.isDark
+                controller.isAppearanceLightNavigationBars = !centinelaColors.isDark
             }
         }
     }

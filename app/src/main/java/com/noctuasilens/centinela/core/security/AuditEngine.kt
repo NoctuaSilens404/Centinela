@@ -2,12 +2,15 @@ package com.noctuasilens.centinela.core.security
 
 import android.content.Context
 import com.noctuasilens.centinela.core.security.auditors.AdbAuditor
+import com.noctuasilens.centinela.core.security.auditors.AuthenticatorAppAuditor
 import com.noctuasilens.centinela.core.security.auditors.PasswordManagerAuditor
 import com.noctuasilens.centinela.core.security.auditors.PrivateDnsAuditor
 import com.noctuasilens.centinela.core.security.auditors.ScreenLockAuditor
 import com.noctuasilens.centinela.core.security.auditors.SecurityPatchAuditor
 import com.noctuasilens.centinela.core.security.auditors.SensitivePermissionsAuditor
 import com.noctuasilens.centinela.core.security.auditors.StorageEncryptionAuditor
+import com.noctuasilens.centinela.core.security.auditors.UnknownSourcesAuditor
+import com.noctuasilens.centinela.core.security.auditors.VpnTunnelAuditor
 import com.noctuasilens.centinela.domain.model.AuditReport
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.UserRank
@@ -30,7 +33,11 @@ class AuditEngine(
         // Nivel 2: Aprendiz
         PrivateDnsAuditor(),
         SensitivePermissionsAuditor(),
-        PasswordManagerAuditor()
+        PasswordManagerAuditor(),
+        // Nivel 3: Vigilante
+        VpnTunnelAuditor(),
+        AuthenticatorAppAuditor(),
+        UnknownSourcesAuditor()
     )
 ) {
     /**
@@ -43,10 +50,18 @@ class AuditEngine(
                 .awaitAll()
 
             val pollueloChecks = checks.filter { it.rank == UserRank.POLLUELO }
+            val aprendizChecks = checks.filter { it.rank == UserRank.APRENDIZ }
+
             val pollueloCompleted = pollueloChecks.isNotEmpty() &&
                 pollueloChecks.all { it.status == CheckStatus.SECURE }
+            val aprendizCompleted = aprendizChecks.isNotEmpty() &&
+                aprendizChecks.all { it.status == CheckStatus.SECURE }
 
-            val currentRank = if (pollueloCompleted) UserRank.APRENDIZ else UserRank.POLLUELO
+            val currentRank = when {
+                pollueloCompleted && aprendizCompleted -> UserRank.VIGILANTE
+                pollueloCompleted -> UserRank.APRENDIZ
+                else -> UserRank.POLLUELO
+            }
 
             AuditReport(
                 rank = currentRank,

@@ -1,5 +1,6 @@
 package com.noctuasilens.centinela.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,10 +15,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -27,14 +34,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserSettings
+import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
+    unlockedRankLevel: Int,
     onThemeModeChange: (ThemeMode) -> Unit,
     onAutoAuditChange: (Boolean) -> Unit,
     onShowSplashChange: (Boolean) -> Unit,
@@ -42,6 +52,9 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val context = LocalContext.current
+    val baseThemes = listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT)
+    val proThemes = ThemeMode.entries.filter { it.isProTheme }
 
     LazyColumn(
         modifier = modifier
@@ -68,7 +81,7 @@ fun SettingsScreen(
         item {
             SettingsCard(title = "APARIENCIA") {
                 Text(
-                    text = "Tema de la aplicación",
+                    text = "Tema base",
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
@@ -89,7 +102,7 @@ fun SettingsScreen(
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    ThemeMode.entries.forEach { mode ->
+                    baseThemes.forEach { mode ->
                         val selected = settings.themeMode == mode
                         Box(
                             modifier = Modifier
@@ -118,6 +131,80 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (selected) colors.accent else colors.textSecondary
                             )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = colors.surfaceBorder)
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Temas desbloqueables por rango",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    proThemes.forEach { mode ->
+                        val unlocked = unlockedRankLevel >= mode.requiredRankLevel
+                        val selected = settings.themeMode == mode
+                        val reqRank = UserRank.fromLevel(mode.requiredRankLevel)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) colors.accentSurface else colors.surfaceElevated)
+                                .border(
+                                    1.dp,
+                                    if (selected) colors.accent.copy(alpha = 0.45f) else colors.surfaceBorder,
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .clickable {
+                                    if (unlocked) {
+                                        onThemeModeChange(mode)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "Alcanza el rango ${reqRank.title} para desbloquear este tema",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text(
+                                    text = mode.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (unlocked) colors.textPrimary else colors.textMuted
+                                )
+                                Text(
+                                    text = if (unlocked) "Desbloqueado (${reqRank.title})" else "Requiere Nivel ${reqRank.levelNumber} · ${reqRank.title}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textMuted
+                                )
+                            }
+
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CheckCircle,
+                                    contentDescription = "Seleccionado",
+                                    tint = colors.accent,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            } else if (!unlocked) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Lock,
+                                    contentDescription = "Bloqueado",
+                                    tint = colors.textMuted,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }

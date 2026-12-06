@@ -18,7 +18,7 @@ import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 /**
  * Emblema geométrico de Centinela que evoluciona en presencia, detalle y autoridad
- * desde Polluelo (Nivel 1) hasta Gran Búho (Nivel 5).
+ * desde Polluelo (1 pluma lateral por lado) hasta Gran Búho (5 plumas laterales por lado).
  */
 @Composable
 fun RankEmblem(
@@ -45,13 +45,13 @@ fun RankEmblem(
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val level = rank.levelNumber
+        val level = rank.levelNumber.coerceIn(1, 5)
 
         val strokeFine = w * 0.022f
-        val strokeBase = w * 0.034f
-        val strokeBold = w * 0.044f
+        val strokeBase = w * 0.032f
+        val strokeBold = w * 0.040f
 
-        // Aura sutil de fondo para rangos activos (más marcada en niveles altos)
+        // Aura sutil de fondo para rangos activos
         if (isActive) {
             drawCircle(
                 brush = Brush.radialGradient(
@@ -67,22 +67,64 @@ fun RankEmblem(
             )
         }
 
-        // 1. Escudo anguloso principal (inspirado en el emblema oficial de Centinela)
+        // 0. Plumas laterales progresivas: 1 por lado en Polluelo hasta 5 por lado en Gran Búho
+        val featherFill = primaryStroke.copy(alpha = if (isActive) 0.18f else 0.10f)
+        val startY = 0.32f
+        val stepY = 0.095f
+        for (i in 0 until level) {
+            val baseY = h * (startY + i * stepY)
+            val tipY = baseY - h * 0.055f
+            val lengthFactor = 0.145f - (i * 0.008f)
+
+            // Pluma izquierda
+            val leftAttachX = w * (0.205f + i * 0.008f)
+            val leftTipX = leftAttachX - w * lengthFactor
+            val leftFeather = Path().apply {
+                moveTo(leftAttachX, baseY)
+                quadraticBezierTo(leftTipX + w * 0.04f, baseY - h * 0.04f, leftTipX, tipY)
+                quadraticBezierTo(leftTipX + w * 0.03f, baseY + h * 0.035f, leftAttachX + w * 0.01f, baseY + h * 0.045f)
+                close()
+            }
+            drawPath(path = leftFeather, color = featherFill)
+            drawPath(
+                path = leftFeather,
+                color = primaryStroke,
+                style = Stroke(width = strokeFine, join = StrokeJoin.Miter)
+            )
+
+            // Pluma derecha (simétrica)
+            val rightAttachX = w * (0.795f - i * 0.008f)
+            val rightTipX = rightAttachX + w * lengthFactor
+            val rightFeather = Path().apply {
+                moveTo(rightAttachX, baseY)
+                quadraticBezierTo(rightTipX - w * 0.04f, baseY - h * 0.04f, rightTipX, tipY)
+                quadraticBezierTo(rightTipX - w * 0.03f, baseY + h * 0.035f, rightAttachX - w * 0.01f, baseY + h * 0.045f)
+                close()
+            }
+            drawPath(path = rightFeather, color = featherFill)
+            drawPath(
+                path = rightFeather,
+                color = primaryStroke,
+                style = Stroke(width = strokeFine, join = StrokeJoin.Miter)
+            )
+        }
+
+        // 1. Escudo anguloso principal
         val outerShield = Path().apply {
-            moveTo(w * 0.50f, h * 0.09f)
-            lineTo(w * 0.85f, h * 0.20f)
-            lineTo(w * 0.84f, h * 0.50f)
+            moveTo(w * 0.50f, h * 0.10f)
+            lineTo(w * 0.80f, h * 0.21f)
+            lineTo(w * 0.79f, h * 0.50f)
             cubicTo(
-                w * 0.83f, h * 0.70f,
-                w * 0.68f, h * 0.84f,
-                w * 0.50f, h * 0.92f
+                w * 0.78f, h * 0.69f,
+                w * 0.65f, h * 0.83f,
+                w * 0.50f, h * 0.91f
             )
             cubicTo(
-                w * 0.32f, h * 0.84f,
-                w * 0.17f, h * 0.70f,
-                w * 0.16f, h * 0.50f
+                w * 0.35f, h * 0.83f,
+                w * 0.22f, h * 0.69f,
+                w * 0.21f, h * 0.50f
             )
-            lineTo(w * 0.15f, h * 0.20f)
+            lineTo(w * 0.20f, h * 0.21f)
             close()
         }
 
@@ -96,23 +138,23 @@ fun RankEmblem(
             )
         )
 
-        // Doble marco interior del escudo (desde Nivel 2+)
+        // Doble marco interior del escudo (Nivel 2+)
         if (level >= 2) {
             val innerShield = Path().apply {
-                moveTo(w * 0.50f, h * 0.14f)
-                lineTo(w * 0.79f, h * 0.235f)
-                lineTo(w * 0.78f, h * 0.50f)
+                moveTo(w * 0.50f, h * 0.15f)
+                lineTo(w * 0.75f, h * 0.245f)
+                lineTo(w * 0.74f, h * 0.50f)
                 cubicTo(
-                    w * 0.77f, h * 0.67f,
-                    w * 0.65f, h * 0.79f,
-                    w * 0.50f, h * 0.86f
+                    w * 0.73f, h * 0.66f,
+                    w * 0.62f, h * 0.78f,
+                    w * 0.50f, h * 0.85f
                 )
                 cubicTo(
-                    w * 0.35f, h * 0.79f,
-                    w * 0.23f, h * 0.67f,
-                    w * 0.22f, h * 0.50f
+                    w * 0.38f, h * 0.78f,
+                    w * 0.27f, h * 0.66f,
+                    w * 0.26f, h * 0.50f
                 )
-                lineTo(w * 0.21f, h * 0.235f)
+                lineTo(w * 0.25f, h * 0.245f)
                 close()
             }
             drawPath(
@@ -122,10 +164,10 @@ fun RankEmblem(
             )
         }
 
-        // 2. Silueta de cabeza y discos faciales del búho
+        // 2. Silueta de cabeza y ojos penetrantes
         val headArc = Path().apply {
-            moveTo(w * 0.29f, h * 0.36f)
-            quadraticBezierTo(w * 0.50f, h * 0.23f, w * 0.71f, h * 0.36f)
+            moveTo(w * 0.31f, h * 0.36f)
+            quadraticBezierTo(w * 0.50f, h * 0.24f, w * 0.69f, h * 0.36f)
         }
         drawPath(
             path = headArc,
@@ -133,14 +175,12 @@ fun RankEmblem(
             style = Stroke(width = strokeFine, cap = StrokeCap.Round)
         )
 
-        // Discos faciales / anillos oculares penetrantes
-        val eyeY = h * 0.415f
-        val leftEye = Offset(w * 0.385f, eyeY)
-        val rightEye = Offset(w * 0.615f, eyeY)
-        val outerEyeR = w * 0.088f
-        val innerEyeR = w * 0.052f
+        val eyeY = h * 0.42f
+        val leftEye = Offset(w * 0.40f, eyeY)
+        val rightEye = Offset(w * 0.60f, eyeY)
+        val outerEyeR = w * 0.078f
+        val innerEyeR = w * 0.045f
 
-        // Aro exterior blanco/plata y aro interior cian
         drawCircle(
             color = brightStroke,
             radius = outerEyeR,
@@ -167,43 +207,37 @@ fun RankEmblem(
             style = Stroke(width = strokeFine * 1.1f)
         )
 
-        // Pupila fija y penetrante
-        drawCircle(color = brightStroke, radius = w * 0.024f, center = leftEye)
-        drawCircle(color = brightStroke, radius = w * 0.024f, center = rightEye)
+        drawCircle(color = brightStroke, radius = w * 0.022f, center = leftEye)
+        drawCircle(color = brightStroke, radius = w * 0.022f, center = rightEye)
 
         // Pico afilado en diamante
         val beak = Path().apply {
-            moveTo(w * 0.50f, h * 0.44f)
-            lineTo(w * 0.455f, h * 0.505f)
-            lineTo(w * 0.50f, h * 0.585f)
-            lineTo(w * 0.545f, h * 0.505f)
+            moveTo(w * 0.50f, h * 0.45f)
+            lineTo(w * 0.46f, h * 0.51f)
+            lineTo(w * 0.50f, h * 0.58f)
+            lineTo(w * 0.54f, h * 0.51f)
             close()
         }
         drawPath(path = beak, color = brightStroke)
 
-        // 3. Cejas / penachos imponentes (Nivel 2+: proyectan autoridad)
+        // 3. Cejas / penachos imponentes (Nivel 2+)
         if (level >= 2) {
-            val browExtension = if (level >= 4) 0.14f else 0.19f
             val brows = Path().apply {
-                // Izquierda
-                moveTo(w * browExtension, h * 0.21f)
-                lineTo(w * 0.34f, h * 0.31f)
+                moveTo(w * 0.22f, h * 0.23f)
                 lineTo(w * 0.47f, h * 0.38f)
                 lineTo(w * 0.50f, h * 0.35f)
                 lineTo(w * 0.53f, h * 0.38f)
-                lineTo(w * 0.66f, h * 0.31f)
-                lineTo(w * (1f - browExtension), h * 0.21f)
+                lineTo(w * 0.78f, h * 0.23f)
             }
             drawPath(
                 path = brows,
                 color = brightStroke,
-                style = Stroke(width = strokeBase, cap = StrokeCap.Square, join = StrokeJoin.Miter)
+                style = Stroke(width = strokeBase * 0.9f, cap = StrokeCap.Square, join = StrokeJoin.Miter)
             )
-            // Línea interna cian en los penachos para mayor fuerza visual
             val innerBrows = Path().apply {
-                moveTo(w * (browExtension + 0.03f), h * 0.235f)
+                moveTo(w * 0.25f, h * 0.255f)
                 lineTo(w * 0.45f, h * 0.365f)
-                moveTo(w * (1f - browExtension - 0.03f), h * 0.235f)
+                moveTo(w * 0.75f, h * 0.255f)
                 lineTo(w * 0.55f, h * 0.365f)
             }
             drawPath(
@@ -213,30 +247,22 @@ fun RankEmblem(
             )
         }
 
-        // 4. Alas envolventes y plumas principales (Nivel 3+: Vigilante)
+        // 4. Alas envolventes interiores (Nivel 3+)
         if (level >= 3) {
-            // Ala izquierda cruzada hacia el centro inferior
             val leftWing = Path().apply {
-                moveTo(w * 0.18f, h * 0.46f)
-                quadraticBezierTo(w * 0.26f, h * 0.66f, w * 0.49f, h * 0.80f)
-                quadraticBezierTo(w * 0.39f, h * 0.64f, w * 0.30f, h * 0.52f)
+                moveTo(w * 0.23f, h * 0.47f)
+                quadraticBezierTo(w * 0.30f, h * 0.65f, w * 0.49f, h * 0.79f)
+                quadraticBezierTo(w * 0.40f, h * 0.63f, w * 0.33f, h * 0.53f)
                 close()
             }
-            // Ala derecha superpuesta
             val rightWing = Path().apply {
-                moveTo(w * 0.82f, h * 0.46f)
-                quadraticBezierTo(w * 0.74f, h * 0.66f, w * 0.51f, h * 0.80f)
-                quadraticBezierTo(w * 0.61f, h * 0.64f, w * 0.70f, h * 0.52f)
+                moveTo(w * 0.77f, h * 0.47f)
+                quadraticBezierTo(w * 0.70f, h * 0.65f, w * 0.51f, h * 0.79f)
+                quadraticBezierTo(w * 0.60f, h * 0.63f, w * 0.67f, h * 0.53f)
                 close()
             }
-            drawPath(
-                path = leftWing,
-                color = primaryStroke.copy(alpha = 0.16f)
-            )
-            drawPath(
-                path = rightWing,
-                color = primaryStroke.copy(alpha = 0.16f)
-            )
+            drawPath(path = leftWing, color = primaryStroke.copy(alpha = 0.16f))
+            drawPath(path = rightWing, color = primaryStroke.copy(alpha = 0.16f))
             drawPath(
                 path = leftWing,
                 color = brightStroke,
@@ -249,72 +275,43 @@ fun RankEmblem(
             )
         }
 
-        // 5. Plumaje secundario en capas y refuerzo lateral (Nivel 4+: Centinela)
+        // 5. Nervaduras de plumas interiores (Nivel 4+)
         if (level >= 4) {
             val featherRibs = Path().apply {
-                // Nervaduras de plumas izquierda
-                moveTo(w * 0.24f, h * 0.56f)
-                lineTo(w * 0.37f, h * 0.63f)
-                moveTo(w * 0.27f, h * 0.63f)
-                lineTo(w * 0.41f, h * 0.70f)
-                moveTo(w * 0.32f, h * 0.70f)
-                lineTo(w * 0.45f, h * 0.76f)
-                // Nervaduras de plumas derecha
-                moveTo(w * 0.76f, h * 0.56f)
-                lineTo(w * 0.63f, h * 0.63f)
-                moveTo(w * 0.73f, h * 0.63f)
-                lineTo(w * 0.59f, h * 0.70f)
-                moveTo(w * 0.68f, h * 0.70f)
-                lineTo(w * 0.55f, h * 0.76f)
+                moveTo(w * 0.28f, h * 0.57f)
+                lineTo(w * 0.39f, h * 0.63f)
+                moveTo(w * 0.31f, h * 0.64f)
+                lineTo(w * 0.43f, h * 0.70f)
+                moveTo(w * 0.72f, h * 0.57f)
+                lineTo(w * 0.61f, h * 0.63f)
+                moveTo(w * 0.69f, h * 0.64f)
+                lineTo(w * 0.57f, h * 0.70f)
             }
             drawPath(
                 path = featherRibs,
                 color = primaryStroke,
                 style = Stroke(width = strokeFine, cap = StrokeCap.Round)
             )
-
-            // Remaches/hombros angulosos del escudo
-            val shoulderLeft = Path().apply {
-                moveTo(w * 0.12f, h * 0.27f)
-                lineTo(w * 0.16f, h * 0.35f)
-                lineTo(w * 0.16f, h * 0.45f)
-            }
-            val shoulderRight = Path().apply {
-                moveTo(w * 0.88f, h * 0.27f)
-                lineTo(w * 0.84f, h * 0.35f)
-                lineTo(w * 0.84f, h * 0.45f)
-            }
-            drawPath(
-                path = shoulderLeft,
-                color = primaryStroke,
-                style = Stroke(width = strokeFine * 1.1f, cap = StrokeCap.Round)
-            )
-            drawPath(
-                path = shoulderRight,
-                color = primaryStroke,
-                style = Stroke(width = strokeFine * 1.1f, cap = StrokeCap.Round)
-            )
         }
 
-        // 6. Corona de sabiduría y vértice supremo (Nivel 5: Gran Búho)
+        // 6. Corona de sabiduría (Nivel 5: Gran Búho)
         if (level >= 5) {
             val crown = Path().apply {
-                moveTo(w * 0.38f, h * 0.16f)
-                lineTo(w * 0.44f, h * 0.08f)
+                moveTo(w * 0.39f, h * 0.16f)
+                lineTo(w * 0.44f, h * 0.085f)
                 lineTo(w * 0.50f, h * 0.13f)
-                lineTo(w * 0.56f, h * 0.08f)
-                lineTo(w * 0.62f, h * 0.16f)
+                lineTo(w * 0.56f, h * 0.085f)
+                lineTo(w * 0.61f, h * 0.16f)
             }
             drawPath(
                 path = crown,
                 color = primaryStroke,
                 style = Stroke(width = strokeBase * 0.9f, cap = StrokeCap.Square, join = StrokeJoin.Miter)
             )
-            // Eje central de pluma en el pecho
             drawLine(
                 color = primaryStroke,
                 start = Offset(w * 0.50f, h * 0.60f),
-                end = Offset(w * 0.50f, h * 0.84f),
+                end = Offset(w * 0.50f, h * 0.83f),
                 strokeWidth = strokeFine * 1.1f,
                 cap = StrokeCap.Round
             )

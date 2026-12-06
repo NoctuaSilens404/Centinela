@@ -2,10 +2,14 @@ package com.noctuasilens.centinela.core.security
 
 import android.content.Context
 import com.noctuasilens.centinela.core.security.auditors.AdbAuditor
+import com.noctuasilens.centinela.core.security.auditors.PasswordManagerAuditor
+import com.noctuasilens.centinela.core.security.auditors.PrivateDnsAuditor
 import com.noctuasilens.centinela.core.security.auditors.ScreenLockAuditor
 import com.noctuasilens.centinela.core.security.auditors.SecurityPatchAuditor
+import com.noctuasilens.centinela.core.security.auditors.SensitivePermissionsAuditor
 import com.noctuasilens.centinela.core.security.auditors.StorageEncryptionAuditor
 import com.noctuasilens.centinela.domain.model.AuditReport
+import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.UserRank
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -14,28 +18,38 @@ import kotlinx.coroutines.withContext
 
 /**
  * Motor central de auditoría on-device.
- * Orquesta la ejecución concurrente de los chequeos definidos para cada nivel.
+ * Orquesta la ejecución concurrente de los chequeos definidos para los niveles activos.
  */
 class AuditEngine(
     private val auditors: List<SecurityAuditor> = listOf(
+        // Nivel 1: Polluelo
         ScreenLockAuditor(),
         StorageEncryptionAuditor(),
         AdbAuditor(),
-        SecurityPatchAuditor()
+        SecurityPatchAuditor(),
+        // Nivel 2: Aprendiz
+        PrivateDnsAuditor(),
+        SensitivePermissionsAuditor(),
+        PasswordManagerAuditor()
     )
 ) {
     /**
-     * Ejecuta la auditoría completa de forma asíncrona en Dispatchers.IO.
+     * Ejecuta la auditoría completa de forma asíncrona en Dispatchers.IO y calcula el rango actual.
      */
-    suspend fun audit(context: Context, rank: UserRank = UserRank.POLLUELO): AuditReport =
+    suspend fun audit(context: Context): AuditReport =
         withContext(Dispatchers.IO) {
-            val checkDeferreds = auditors.map { auditor ->
-                async { auditor.audit(context) }
-            }
-            val checks = checkDeferreds.awaitAll()
+            val checks = auditors
+                .map { auditor -> async { auditor.audit(context) } }
+                .awaitAll()
+
+            val pollueloChecks = checks.filter { it.rank == UserRank.POLLUELO }
+            val pollueloCompleted = pollueloChecks.isNotEmpty() &&
+                pollueloChecks.all { it.status == CheckStatus.SECURE }
+
+            val currentRank = if (pollueloCompleted) UserRank.APRENDIZ else UserRank.POLLUELO
 
             AuditReport(
-                rank = rank,
+                rank = currentRank,
                 checks = checks
             )
         }

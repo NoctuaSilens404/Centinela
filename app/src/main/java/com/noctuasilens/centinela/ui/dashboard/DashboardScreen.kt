@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.ui.dashboard.components.CheckDetailSheet
@@ -97,6 +100,10 @@ fun DashboardScreen(
             }
 
             is DashboardUiState.Success -> {
+                val groupedChecks = remember(uiState.report.checks) {
+                    uiState.report.checks.groupBy { it.rank }
+                }
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
@@ -112,31 +119,59 @@ fun DashboardScreen(
                     }
 
                     item {
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Verificaciones del sistema",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.textPrimary
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Toca cualquier tarjeta para ver por qué importa y cómo configurarla.",
+                            text = "Toca cualquier verificación para abrir su guía paso a paso.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted
                         )
                     }
 
-                    items(
-                        items = uiState.report.checks,
-                        key = { it.id }
-                    ) { check ->
-                        SecurityCheckCard(
-                            check = check,
-                            onCardClick = { selectedCheck = check },
-                            onRemedyClick = { action ->
-                                onRemedyClick(context, action)
+                    groupedChecks.forEach { (rank, checks) ->
+                        val passedInRank = checks.count { it.status == CheckStatus.SECURE }
+
+                        item(key = "header_${rank.name}") {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "Nivel ${rank.levelNumber} · ${rank.title}",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = colors.textPrimary
+                                    )
+                                    Text(
+                                        text = rank.subtitle,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textMuted
+                                    )
+                                }
+                                Text(
+                                    text = "$passedInRank/${checks.size}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (passedInRank == checks.size) {
+                                        colors.securityGreen
+                                    } else {
+                                        colors.accent
+                                    }
+                                )
                             }
-                        )
+                        }
+
+                        items(
+                            items = checks,
+                            key = { it.id }
+                        ) { check ->
+                            SecurityCheckCard(
+                                check = check,
+                                onCardClick = { selectedCheck = check },
+                                onRemedyClick = { action ->
+                                    onRemedyClick(context, action)
+                                }
+                            )
+                        }
                     }
                 }
             }

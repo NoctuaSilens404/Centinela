@@ -17,7 +17,10 @@ enum class CheckCategory {
     PHYSICAL_DEVICE,
     STORAGE_ENCRYPTION,
     DEVELOPMENT_INTERFACE,
-    SYSTEM_INTEGRITY
+    SYSTEM_INTEGRITY,
+    NETWORK_PRIVACY,
+    APP_PERMISSIONS,
+    IDENTITY_CREDENTIALS
 }
 
 /**
@@ -36,7 +39,9 @@ data class CheckEducation(
 sealed class RemedyAction {
     data class OpenSettings(
         val intentAction: String,
-        val label: String
+        val label: String,
+        val fallbackActions: List<String> = emptyList(),
+        val dataUri: String? = null
     ) : RemedyAction()
 
     data object None : RemedyAction()

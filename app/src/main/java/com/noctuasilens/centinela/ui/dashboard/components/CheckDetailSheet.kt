@@ -37,7 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
@@ -58,6 +61,12 @@ fun CheckDetailSheet(
         CheckStatus.WARNING -> Triple(colors.securityAmber, Icons.Outlined.WarningAmber, "Atención")
         CheckStatus.DANGER -> Triple(colors.securityRed, Icons.Outlined.ErrorOutline, "Riesgo")
         CheckStatus.UNKNOWN -> Triple(colors.textMuted, Icons.Outlined.HelpOutline, "Sin datos")
+    }
+
+    val diagnosisTextColor = when (check.status) {
+        CheckStatus.SECURE -> colors.securityGreen
+        CheckStatus.WARNING, CheckStatus.DANGER -> colors.securityRed
+        CheckStatus.UNKNOWN -> colors.textSecondary
     }
 
     ModalBottomSheet(
@@ -113,19 +122,39 @@ fun CheckDetailSheet(
 
             HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
 
-            SheetSection(
-                title = "DIAGNÓSTICO ACTUAL",
-                body = check.technicalDetails
-            )
+            // Diagnóstico actual (verde si está bien, rojo si requiere corrección)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SectionHeading(title = "DIAGNÓSTICO ACTUAL")
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(diagnosisTextColor.copy(alpha = 0.08f))
+                        .border(
+                            1.dp,
+                            diagnosisTextColor.copy(alpha = 0.25f),
+                            RoundedCornerShape(10.dp)
+                        )
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = check.technicalDetails,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = diagnosisTextColor
+                    )
+                }
+            }
 
             check.education?.let { edu ->
                 SheetSection(
-                    title = "POR QUÉ IMPORTA",
+                    title = "¿POR QUÉ IMPORTA?",
                     body = edu.whyItMatters
                 )
 
                 SheetSection(
-                    title = "QUÉ VERIFICA CENTINELA",
+                    title = "¿QUÉ VERIFICA CENTINELA?",
                     body = edu.whatWeCheck
                 )
 
@@ -139,11 +168,7 @@ fun CheckDetailSheet(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.accent
-                        )
+                        SectionHeading(title = "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)")
 
                         edu.securityScale.forEachIndexed { index, (methodTitle, explanation) ->
                             val isHighest = index == edu.securityScale.lastIndex
@@ -173,11 +198,7 @@ fun CheckDetailSheet(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "CÓMO CORREGIRLO PASO A PASO",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.accent
-                        )
+                        SectionHeading(title = "CÓMO CORREGIRLO PASO A PASO")
 
                         edu.stepByStepFix.forEachIndexed { index, step ->
                             Row(
@@ -242,17 +263,29 @@ fun CheckDetailSheet(
 }
 
 @Composable
+private fun SectionHeading(
+    title: String,
+    color: Color = CentinelaThemeTokens.colors.accent
+) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.5.sp,
+            letterSpacing = 0.6.sp
+        ),
+        color = color
+    )
+}
+
+@Composable
 private fun SheetSection(
     title: String,
     body: String
 ) {
     val colors = CentinelaThemeTokens.colors
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.textMuted
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        SectionHeading(title = title)
         Text(
             text = body,
             style = MaterialTheme.typography.bodyMedium,

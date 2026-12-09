@@ -1,5 +1,7 @@
-Centinela 
-"La sabiduría es tu mejor defensa"
+![Centinela — La sabiduría es tu mejor defensa](docs/assets/centinela-banner.jpg)
+
+# Centinela
+**"La sabiduría es tu mejor defensa"**
 
 Centinela es una aplicación móvil nativa (Android) de seguridad digital y privacidad diseñada para auditar la configuración del dispositivo de forma automática, educar al usuario y fomentar hábitos de protección mediante un sistema de progresión gamificado.
 

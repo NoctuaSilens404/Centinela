@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Política de Privacidad · Centinela (Noctua Security)</title>
-  <meta name="description" content="Política de privacidad oficial de Centinela by Noctua Security: procesamiento 100% on-device, sin telemetría, sin cuentas y sin servidores externos." />
-  <meta property="og:title" content="Política de Privacidad · Centinela (Noctua Security)" />
-  <meta property="og:description" content="100% On-Device, sin permiso INTERNET, sin telemetría ni servidores externos." />
+  <title>Aviso de Privacidad (LFPDPPP) · Centinela — Noctua Security</title>
+  <meta name="description" content="Aviso de Privacidad Integral de Centinela by Noctua Security conforme a la LFPDPPP de México: procesamiento 100% on-device, sin telemetría, sin cuentas y sin servidores externos." />
+  <meta property="og:title" content="Aviso de Privacidad · Centinela (Noctua Security)" />
+  <meta property="og:description" content="100% On-Device, sin permiso INTERNET, sin telemetría ni servidores externos. Conforme a la LFPDPPP (México)." />
   <meta property="og:image" content="https://racostam4.github.io/Centinela/assets/centinela-banner.jpg" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -37,53 +37,74 @@
   <main>
     <section style="padding: 56px 0;">
       <div class="container" style="max-width: 780px;">
-        <div class="section-kicker">Privacidad verificable</div>
-        <h1 class="section-title" style="font-size: 2rem;">Política de Privacidad de Centinela</h1>
+        <div class="section-kicker">Privacidad verificable · Marco Legal México (LFPDPPP)</div>
+        <h1 class="section-title" style="font-size: 2rem;">Aviso de Privacidad Integral de Centinela</h1>
         <p class="section-desc" style="margin-bottom: 28px;">
-          Última actualización: diciembre de 2026 · Responsable: Noctua Security (René Omar Acosta).
+          Última actualización: diciembre de 2026 · Emitido conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) de los Estados Unidos Mexicanos.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <article class="card card-accent">
-            <h3>1. Resumen ejecutivo: 100% On-Device</h3>
+            <h3>1. Identidad y ubicación del Responsable</h3>
             <p>
-              <strong>Centinela no recopila, almacena en la nube, transmite ni vende ningún dato personal o técnico de tu dispositivo.</strong>
-              Toda auditoría de seguridad se ejecuta exclusivamente de forma local en tu teléfono Android.
+              <strong>René Omar Acosta</strong>, en representación de la iniciativa independiente <strong>Noctua Security</strong>,
+              con ubicación en <strong>Allende, Coahuila, México</strong>, es el responsable del presente Aviso de Privacidad
+              para la aplicación móvil <strong>Centinela</strong> y su sitio informativo oficial.
             </p>
           </article>
 
           <article class="card">
-            <h3>2. Sin permiso de Internet ni servidores externos</h3>
+            <h3>2. Datos personales que se recaban: Ninguno (100% On-Device)</h3>
             <p>
-              La aplicación no solicita el permiso <code>android.permission.INTERNET</code> en su archivo <code>AndroidManifest.xml</code>.
-              Esto garantiza a nivel de sistema operativo que la app no establece conexiones con servidores de terceros,
-              no incluye SDKs de publicidad ni utiliza herramientas de telemetría o analíticas.
+              <strong>Centinela no recaba, almacena en servidores, transmite, comparte ni comercializa datos personales ni datos sensibles de los usuarios.</strong>
+              Todas las auditorías de seguridad, cálculos de rango, generación de contraseñas y creación de tarjetas o fondos de pantalla
+              se ejecutan de manera estrictamente local (<em>on-device</em>) en el teléfono del usuario.
             </p>
           </article>
 
           <article class="card">
-            <h3>3. Uso de permisos del sistema Android</h3>
+            <h3>3. Sin permiso de Internet, telemetría ni transferencias</h3>
+            <p>
+              La aplicación no declara el permiso <code>android.permission.INTERNET</code> en su archivo <code>AndroidManifest.xml</code>.
+              En consecuencia, el sistema operativo Android impide que la aplicación establezca conexiones de red o realice
+              <strong>transferencias nacionales o internacionales de datos</strong>. No se utilizan SDKs de publicidad, analíticas ni cookies de rastreo.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>4. Uso local de permisos del sistema Android</h3>
             <ul class="clean-list">
-              <li><code>ACCESS_NETWORK_STATE</code>: Se utiliza únicamente para leer localmente si el dispositivo tiene activo DNS Privado (DoT) o un túnel VPN. No concede acceso a Internet.</li>
-              <li><code>QUERY_ALL_PACKAGES</code>: Se utiliza exclusivamente en local para auditar permisos anómalos, apps autenticadoras 2FA y permisos de instalación de fuentes desconocidas. La lista de apps jamás sale del dispositivo.</li>
-              <li><code>MediaStore</code>: Se utiliza únicamente cuando el usuario elige explícitamente guardar una Tarjeta de Rango o un Fondo de pantalla AMOLED en su galería local.</li>
+              <li><code>ACCESS_NETWORK_STATE</code>: Lectura estrictamente local para comprobar si el dispositivo cuenta con DNS Privado (DoT) o túnel VPN activo. No concede acceso a Internet.</li>
+              <li><code>QUERY_ALL_PACKAGES</code>: Lectura estrictamente local para detectar permisos anómalos, apps autenticadoras 2FA y permisos de instalación de fuentes desconocidas. La información jamás sale del dispositivo.</li>
+              <li><code>MediaStore</code>: Se utiliza únicamente cuando el usuario solicita guardar en su galería local una Tarjeta de Rango o un Fondo de pantalla AMOLED.</li>
             </ul>
           </article>
 
           <article class="card">
-            <h3>4. Datos almacenados localmente</h3>
+            <h3>5. Almacenamiento local y Derechos ARCO</h3>
             <p>
-              Tus preferencias de apariencia (tema seleccionado, pantalla de inicio, re-auditoría automática) y tu récord local de progreso
-              se guardan únicamente en el almacenamiento privado de la app (<code>SharedPreferences</code>) con <code>android:allowBackup="false"</code>.
-              Al desinstalar la aplicación, dichos datos se eliminan por completo.
+              Las preferencias de apariencia (tema, pantalla de inicio, re-auditoría automática) y el récord local de seguridad
+              se almacenan exclusivamente en la memoria privada del dispositivo (<code>SharedPreferences</code> con <code>android:allowBackup="false"</code>).
+            </p>
+            <p style="margin-top: 10px;">
+              En términos de los <strong>Derechos ARCO</strong> (Acceso, Rectificación, Cancelación y Oposición) previstos en la LFPDPPP,
+              al no existir bases de datos del responsable con información de usuarios, usted ejerce el control absoluto de sus datos locales
+              directamente desde su dispositivo: puede restablecer sus preferencias en <em>Configuración</em> o eliminar todo rastro local
+              borrando los datos de la app o desinstalándola.
             </p>
           </article>
 
           <article class="card">
-            <h3>5. Transparencia y código abierto</h3>
+            <h3>6. Canal de contacto y cambios al Aviso de Privacidad</h3>
             <p>
-              Centinela se distribuye bajo Licencia MIT. Puedes verificar cada línea de código y permiso declarado en el repositorio oficial:
-              <a href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">github.com/RacostaM4/Centinela</a>.
+              Para dudas, aclaraciones o consultas relacionadas con este Aviso de Privacidad o la seguridad de Centinela,
+              el canal oficial vigente es el repositorio público del proyecto en
+              <a href="https://github.com/RacostaM4/Centinela/issues" target="_blank" rel="noopener noreferrer">github.com/RacostaM4/Centinela/issues</a>
+              (próximamente se habilitará un correo institucional exclusivo de Noctua Security).
+            </p>
+            <p style="margin-top: 10px;">
+              Cualquier modificación a este Aviso de Privacidad se publicará de forma transparente en esta misma dirección web
+              y en el historial público del repositorio bajo licencia MIT.
             </p>
           </article>
         </div>
@@ -93,7 +114,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <div><strong>Noctua Security</strong> · Centinela · Política 100% On-Device</div>
+      <div><strong>Noctua Security</strong> · Allende, Coahuila, México · Aviso de Privacidad (LFPDPPP)</div>
       <div class="footer-links">
         <a href="index.html">Inicio</a>
         <a href="https://github.com/RacostaM4/Centinela" target="_blank" rel="noopener noreferrer">GitHub</a>

@@ -16,11 +16,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.AppBlocking
+import androidx.compose.material.icons.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.EnhancedEncryption
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.InstallMobile
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LockClock
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.PhonelinkLock
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Usb
+import androidx.compose.material.icons.outlined.VpnLock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,11 +42,41 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+
+/**
+ * Devuelve un ícono claramente identificable para cada control de seguridad.
+ */
+fun iconForCheck(check: SecurityCheck): ImageVector = when (check.id) {
+    "screen_lock" -> Icons.Outlined.PhonelinkLock
+    "storage_encryption" -> Icons.Outlined.EnhancedEncryption
+    "adb_debugging" -> Icons.Outlined.Usb
+    "security_patch" -> Icons.Outlined.SystemUpdate
+    "auto_lock_timeout" -> Icons.Outlined.LockClock
+    "private_dns" -> Icons.Outlined.Dns
+    "sensitive_permissions" -> Icons.Outlined.AppBlocking
+    "password_manager" -> Icons.Outlined.Password
+    "vpn_tunnel" -> Icons.Outlined.VpnLock
+    "authenticator_2fa" -> Icons.Outlined.Key
+    "unknown_sources" -> Icons.Outlined.InstallMobile
+    "system_integrity" -> Icons.Outlined.AdminPanelSettings
+    "lockscreen_privacy" -> Icons.Outlined.NotificationsOff
+    "wireless_surface" -> Icons.Outlined.BluetoothSearching
+    "accessibility_guard" -> Icons.Outlined.AccessibilityNew
+    "audit_habit" -> Icons.Outlined.EventRepeat
+    else -> when (check.category) {
+        CheckCategory.PHYSICAL_DEVICE, CheckCategory.SESSION_TIMEOUT -> Icons.Outlined.PhonelinkLock
+        CheckCategory.STORAGE_ENCRYPTION -> Icons.Outlined.EnhancedEncryption
+        CheckCategory.NETWORK_PRIVACY, CheckCategory.NETWORK_TUNNEL -> Icons.Outlined.VpnLock
+        else -> Icons.Outlined.AdminPanelSettings
+    }
+}
 
 @Composable
 fun SecurityCheckCard(
@@ -44,12 +86,13 @@ fun SecurityCheckCard(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
-    val (statusColor, statusIcon, statusText) = when (check.status) {
-        CheckStatus.SECURE -> Triple(colors.securityGreen, Icons.Outlined.CheckCircle, "Protegido")
-        CheckStatus.WARNING -> Triple(colors.securityAmber, Icons.Outlined.WarningAmber, "Atención")
-        CheckStatus.DANGER -> Triple(colors.securityRed, Icons.Outlined.ErrorOutline, "Riesgo")
-        CheckStatus.UNKNOWN -> Triple(colors.textMuted, Icons.Outlined.HelpOutline, "Sin datos")
+    val (statusColor, statusText) = when (check.status) {
+        CheckStatus.SECURE -> colors.securityGreen to "Protegido"
+        CheckStatus.WARNING -> colors.securityAmber to "Atención"
+        CheckStatus.DANGER -> colors.securityRed to "Riesgo"
+        CheckStatus.UNKNOWN -> colors.textMuted to "Sin datos"
     }
+    val checkIcon = iconForCheck(check)
 
     Column(
         modifier = modifier
@@ -66,16 +109,17 @@ fun SecurityCheckCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(statusColor.copy(alpha = 0.12f)),
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(statusColor.copy(alpha = 0.13f))
+                    .border(1.dp, statusColor.copy(alpha = 0.28f), RoundedCornerShape(11.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = statusIcon,
-                    contentDescription = statusText,
+                    imageVector = checkIcon,
+                    contentDescription = check.title,
                     tint = statusColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
 

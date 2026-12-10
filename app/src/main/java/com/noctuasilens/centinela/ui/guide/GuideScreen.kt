@@ -1,11 +1,15 @@
 package com.noctuasilens.centinela.ui.guide
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,37 +22,183 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.GppGood
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private const val GITHUB_REPO_URL = "https://github.com/RacostaM4/Centinela"
 
-private data class GuidePrinciple(
+private data class ThreatPlaybook(
     val title: String,
-    val body: String
+    val summary: String,
+    val tactics: List<String>
 )
 
-private val principles = listOf(
-    GuidePrinciple(
-        title = "La seguridad es un hábito, no un producto",
-        body = "Ninguna aplicación sustituye la comprensión de los riesgos. Centinela traduce conceptos técnicos en acciones concretas para tu dispositivo."
+private data class RecommendedTool(
+    val category: String,
+    val recommendation: String,
+    val whyPrivate: String,
+    val verifiedUrl: String
+)
+
+private data class GlossaryTerm(
+    val term: String,
+    val definition: String
+)
+
+private data class SecurityMyth(
+    val myth: String,
+    val reality: String
+)
+
+private val threatPlaybooks = listOf(
+    ThreatPlaybook(
+        title = "Phishing e Ingeniería Social con IA",
+        summary = "Cómo detectar mensajes urgentes, enlaces falsos y voces clonadas.",
+        tactics = listOf(
+            "Desconfía de cualquier mensaje con sentido de urgencia extrema ('Tu cuenta será suspendida hoy', 'Paquete retenido').",
+            "Nunca inicies sesión desde enlaces recibidos por SMS o correo; abre siempre la app oficial o escribe el dominio tú mismo.",
+            "Establece una palabra clave familiar para validar llamadas de emergencia ante posibles clonaciones de voz por IA."
+        )
     ),
-    GuidePrinciple(
-        title = "Verificación real, no declaraciones",
-        body = "En lugar de listas manuales, el motor audita directamente la configuración del sistema operativo Android mediante APIs nativas."
+    ThreatPlaybook(
+        title = "Blindaje contra SIM Swapping",
+        summary = "Evita que clonen tu número telefónico para vaciar tus cuentas.",
+        tactics = listOf(
+            "Activa un PIN de tarjeta SIM en Ajustes → Seguridad → Bloqueo de tarjeta SIM (distinto de 1234 o 0000) para que nadie pueda usar tu chip en otro teléfono.",
+            "Migra tus cuentas bancarias, correos y redes sociales de códigos SMS a una app autenticadora TOTP o llaves Passkey.",
+            "Solicita a tu operadora móvil un bloqueo adicional contra portabilidad no autorizada."
+        )
     ),
-    GuidePrinciple(
-        title = "Privacidad desde la base (100% On-Device)",
-        body = "Tu dispositivo no envía telemetría ni diagnósticos a servidores externos. Toda la auditoría se ejecuta localmente."
+    ThreatPlaybook(
+        title = "Regla 3-2-1 de Respaldos Cifrados",
+        summary = "Protege tus fotos, documentos y bóvedas frente a robo o daño total.",
+        tactics = listOf(
+            "3 copias de tus datos importantes: el original en uso más dos respaldos.",
+            "2 medios distintos: por ejemplo, una unidad externa cifrada en casa y una nube con cifrado de extremo a extremo.",
+            "1 copia fuera de tu ubicación física habitual, siempre cifrada antes de subirse."
+        )
+    ),
+    ThreatPlaybook(
+        title = "Seguridad en Viajes y Redes Públicas",
+        summary = "Prevención de Juice Jacking, redes gemelas maliciosas y robo en tránsito.",
+        tactics = listOf(
+            "Evita conectar tu teléfono directamente a puertos USB públicos (aeropuertos, autobuses); usa tu propio cargador de pared o un bloqueador de datos USB.",
+            "Mantén la Depuración USB apagada y usa datos móviles o un túnel VPN confiable en lugar de redes Wi-Fi abiertas.",
+            "Antes de entrar a zonas concurridas, recuerda que puedes activar el Modo Bloqueo (Lockdown) para deshabilitar temporalmente la biometría."
+        )
+    ),
+    ThreatPlaybook(
+        title = "Primeros 15 Minutos ante Robo o Extravío",
+        summary = "Protocolo de reacción rápida para blindar tus cuentas y bloquear el equipo.",
+        tactics = listOf(
+            "Guarda desde hoy tu código IMEI marcando *#06# en un lugar seguro fuera del teléfono.",
+            "Llama de inmediato a tu operadora móvil para suspender la línea/SIM y bloquear el IMEI; así impides que reciban códigos SMS de recuperación.",
+            "Desde otro dispositivo de confianza, entra a tu cuenta principal y cierra sesiones remotas o activa el borrado remoto del equipo."
+        )
+    )
+)
+
+private val recommendedTools = listOf(
+    RecommendedTool(
+        category = "NAVEGACIÓN Y BÚSQUEDA PRIVADA",
+        recommendation = "Brave / Firefox + Brave Search o DuckDuckGo",
+        whyPrivate = "Bloqueo nativo de rastreadores, huellas digitales (fingerprinting) y publicidad invasiva sin perfilar tus búsquedas.",
+        verifiedUrl = "https://play.google.com/store/apps/details?id=com.brave.browser"
+    ),
+    RecommendedTool(
+        category = "BÓVEDA DE CONTRASEÑAS",
+        recommendation = "Bitwarden / KeePassDX (Local)",
+        whyPrivate = "Código abierto auditado independientemente con cifrado de conocimiento cero (Zero-Knowledge).",
+        verifiedUrl = "https://play.google.com/store/apps/details?id=com.x8bit.bitwarden"
+    ),
+    RecommendedTool(
+        category = "AUTENTICACIÓN 2FA (TOTP)",
+        recommendation = "Aegis Authenticator / Ente Auth",
+        whyPrivate = "Bóveda cifrada con respaldos exportables bajo tu control, libre de rastreadores y código abierto.",
+        verifiedUrl = "https://f-droid.org/packages/com.beemdevelopment.aegis/"
+    ),
+    RecommendedTool(
+        category = "TECLADO OFFLINE",
+        recommendation = "HeliBoard / FUTO Keyboard",
+        whyPrivate = "Funciona 100% sin permiso de Internet: nada de lo que escribes se envía a servidores en la nube.",
+        verifiedUrl = "https://f-droid.org/packages/helium314.keyboard/"
+    ),
+    RecommendedTool(
+        category = "CORREO, NUBE Y CALENDARIO E2EE",
+        recommendation = "Proton Suite / Tuta",
+        whyPrivate = "Cifrado de extremo a extremo en correos, archivos y eventos donde ni el proveedor puede escanear tu contenido.",
+        verifiedUrl = "https://play.google.com/store/apps/details?id=ch.protonmail.android"
+    ),
+    RecommendedTool(
+        category = "MENSAJERÍA PRIVADA CIFRADA",
+        recommendation = "Signal / SimpleX Chat",
+        whyPrivate = "Protocolo criptográfico abierto con metadatos mínimos: nadie puede leer tus conversaciones ni vender tu grafo social.",
+        verifiedUrl = "https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms"
+    )
+)
+
+private val securityMyths = listOf(
+    SecurityMyth(
+        myth = "“No soy famoso ni millonario, nadie querría hackearme”",
+        reality = "La mayoría de los ataques actuales son automatizados y masivos: buscan vaciar cuentas bancarias, suplantar identidad para pedir préstamos o extorsionar contactos."
+    ),
+    SecurityMyth(
+        myth = "“El modo incógnito del navegador me vuelve anónimo”",
+        reality = "Solo evita guardar el historial en tu propio teléfono. Tu operadora de Internet, la red Wi-Fi y los sitios que visitas siguen viendo tu actividad si no usas DNS cifrado o protección antirrastreo."
+    ),
+    SecurityMyth(
+        myth = "“Recibir códigos por SMS es suficiente seguridad 2FA”",
+        reality = "Los mensajes SMS viajan sin cifrado de extremo a extremo y son vulnerables al clonado o robo de tarjeta SIM. Una app autenticadora TOTP genera los códigos dentro de tu dispositivo."
+    )
+)
+
+private val glossaryTerms = listOf(
+    GlossaryTerm(
+        term = "FBE (File-Based Encryption)",
+        definition = "Cifrado basado en archivos de Android: cada archivo se cifra con llaves distintas vinculadas a tu contraseña y chip de seguridad."
+    ),
+    GlossaryTerm(
+        term = "DNS-over-TLS (DoT)",
+        definition = "Protocolo que cifra las consultas de nombres de dominio para que tu proveedor de red no espíe ni altere los sitios que visitas."
+    ),
+    GlossaryTerm(
+        term = "TOTP (2FA sin SMS)",
+        definition = "Códigos temporales de un solo uso generados matemáticamente en tu dispositivo cada 30 segundos sin depender de la red celular."
+    ),
+    GlossaryTerm(
+        term = "Metadatos EXIF",
+        definition = "Información invisible incrustada dentro de una fotografía (coordenadas GPS exactas, fecha, hora y modelo de teléfono)."
+    ),
+    GlossaryTerm(
+        term = "Stalkerware / Abuso de Accesibilidad",
+        definition = "Software espía que abusa del permiso de Accesibilidad de Android para leer la pantalla en vivo eludiendo el cifrado de las apps."
     )
 )
 
@@ -64,7 +214,7 @@ fun GuideScreen(
             .fillMaxSize()
             .background(colors.background),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             Text(
@@ -74,14 +224,36 @@ fun GuideScreen(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Principios de diseño y privacidad de Centinela.",
+                text = "Manual táctico offline, herramientas recomendadas y glosario esencial de ciberseguridad.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
-            Spacer(modifier = Modifier.height(6.dp))
         }
 
-        items(principles) { item ->
+        // 1. Guías tácticas contra amenazas reales
+        item {
+            GuideSectionHeader(
+                icon = Icons.Outlined.Shield,
+                title = "Guías contra Amenazas Reales",
+                subtitle = "Toca cada guía para desplegar medidas prácticas."
+            )
+        }
+
+        items(threatPlaybooks, key = { it.title }) { playbook ->
+            ExpandablePlaybookCard(playbook = playbook)
+        }
+
+        // 2. Ecosistema de Privacidad Recomendado por Noctua Security
+        item {
+            Spacer(modifier = Modifier.height(6.dp))
+            GuideSectionHeader(
+                icon = Icons.Outlined.Verified,
+                title = "Alternativas Privadas Recomendadas",
+                subtitle = "Selección auditada actual (camino al futuro ecosistema propio de Noctua Security)."
+            )
+        }
+
+        items(recommendedTools, key = { it.category }) { tool ->
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -91,21 +263,140 @@ fun GuideScreen(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = item.title,
+                    text = tool.category,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp
+                    ),
+                    color = colors.accent
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = tool.recommendation,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = item.body,
+                    text = tool.whyPrivate,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { uriHandler.openUri(tool.verifiedUrl) },
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.4f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = colors.accentSurface,
+                        contentColor = colors.accent
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Ver fuente oficial verificada",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
         }
 
+        // 3. Mitos vs. Realidad
         item {
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+            GuideSectionHeader(
+                icon = Icons.Outlined.Lightbulb,
+                title = "Mitos vs. Realidad",
+                subtitle = "Errores comunes que dejan expuestos a la mayoría de usuarios."
+            )
+        }
+
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colors.surfaceCard)
+                    .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                securityMyths.forEachIndexed { index, item ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "MITO: ${item.myth}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.securityAmber
+                        )
+                        Text(
+                            text = "REALIDAD: ${item.reality}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textPrimary
+                        )
+                    }
+                    if (index < securityMyths.lastIndex) {
+                        HorizontalDivider(color = colors.surfaceBorder)
+                    }
+                }
+            }
+        }
+
+        // 4. Glosario Esencial
+        item {
+            Spacer(modifier = Modifier.height(6.dp))
+            GuideSectionHeader(
+                icon = Icons.Outlined.MenuBook,
+                title = "Glosario Esencial",
+                subtitle = "Conceptos técnicos explicados de forma directa."
+            )
+        }
+
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colors.surfaceCard)
+                    .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                glossaryTerms.forEachIndexed { index, item ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = item.term,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.accent
+                        )
+                        Text(
+                            text = item.definition,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                    if (index < glossaryTerms.lastIndex) {
+                        HorizontalDivider(color = colors.surfaceBorder)
+                    }
+                }
+            }
+        }
+
+        // 4. Filosofía y Acerca de Noctua Security
+        item {
+            Spacer(modifier = Modifier.height(6.dp))
+            GuideSectionHeader(
+                icon = Icons.Outlined.GppGood,
+                title = "Filosofía On-Device",
+                subtitle = "Compromiso verificable de Noctua Security."
+            )
+        }
+
+        item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -116,38 +407,43 @@ fun GuideScreen(
             ) {
                 Text(
                     text = "CENTINELA · BY NOCTUA SECURITY",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = colors.accent
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "La sabiduría es tu mejor defensa",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Desarrollado por René Omar Acosta · Noctua Security",
+                    text = "100% On-Device: sin permiso de Internet, sin cuentas, sin telemetría ni servidores externos. Toda auditoría ocurre localmente en tu teléfono.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Desarrollado por René Omar Acosta · Noctua Security",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textPrimary
+                )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Versión 0.3.0-beta · Auditoría local bajo licencia MIT.",
+                    text = "Versión 0.3.0-beta · Código abierto bajo licencia MIT.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                OutlinedButton(
+                Button(
                     onClick = { uriHandler.openUri(GITHUB_REPO_URL) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.35f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = colors.accentSurface,
-                        contentColor = colors.accent
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accent,
+                        contentColor = colors.onAccent
                     )
                 ) {
                     Icon(
@@ -159,6 +455,114 @@ fun GuideScreen(
                     Text(
                         text = "Más información en GitHub",
                         style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideSectionHeader(
+    icon: ImageVector,
+    title: String,
+    subtitle: String
+) {
+    val colors = CentinelaThemeTokens.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(colors.accentSurface)
+                .border(1.dp, colors.accent.copy(alpha = 0.3f), RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.textPrimary
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textMuted
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExpandablePlaybookCard(playbook: ThreatPlaybook) {
+    val colors = CentinelaThemeTokens.colors
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.surfaceCard)
+            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
+            .clickable { expanded = !expanded }
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Book,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = playbook.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = playbook.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = null,
+                tint = colors.textMuted
+            )
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                HorizontalDivider(color = colors.surfaceBorder)
+                playbook.tactics.forEach { tactic ->
+                    Text(
+                        text = "• $tactic",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary
                     )
                 }
             }

@@ -80,6 +80,14 @@ class AuditEngine(
             return ((earnedPts.toDouble() / maxPts) * 100).toInt()
         }
 
+        fun requiredScoreForRank(rank: UserRank): Int = when (rank) {
+            UserRank.POLLUELO -> 25
+            UserRank.APRENDIZ -> 45
+            UserRank.VIGILANTE -> 65
+            UserRank.CENTINELA -> 82
+            UserRank.GRAN_BUHO -> 98
+        }
+
         /**
          * Nivel más alto conquistado según puntuación ponderada por impacto/riesgo:
          * ningún ajuste aislado de bajo peso en niveles iniciales bloquea injustamente al usuario,
@@ -89,11 +97,11 @@ class AuditEngine(
             if (checks.isEmpty()) return 0
             val score = calculateWeightedScore(checks)
             return when {
-                score >= 98 -> 5
-                score >= 82 -> 4
-                score >= 65 -> 3
-                score >= 45 -> 2
-                score >= 25 -> 1
+                score >= requiredScoreForRank(UserRank.GRAN_BUHO) -> 5
+                score >= requiredScoreForRank(UserRank.CENTINELA) -> 4
+                score >= requiredScoreForRank(UserRank.VIGILANTE) -> 3
+                score >= requiredScoreForRank(UserRank.APRENDIZ) -> 2
+                score >= requiredScoreForRank(UserRank.POLLUELO) -> 1
                 else -> 0
             }
         }

@@ -2,6 +2,7 @@ package com.noctuasilens.centinela.ui.dashboard
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.PhonelinkLock
+import androidx.compose.material.icons.outlined.WifiLock
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,8 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
@@ -33,6 +48,61 @@ import com.noctuasilens.centinela.ui.dashboard.components.CheckDetailSheet
 import com.noctuasilens.centinela.ui.dashboard.components.RankHeader
 import com.noctuasilens.centinela.ui.dashboard.components.SecurityCheckCard
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+
+private enum class AuditSectionGroup(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector
+) {
+    DEVICE_AND_SCREEN(
+        title = "Dispositivo Físico y Pantalla",
+        subtitle = "Bloqueo, cifrado local y privacidad frente a acceso físico.",
+        icon = Icons.Outlined.PhonelinkLock
+    ),
+    ACCOUNTS_AND_AUTH(
+        title = "Cuentas y Autenticación",
+        subtitle = "Protección de contraseñas y segundo factor antirrobo.",
+        icon = Icons.Outlined.Key
+    ),
+    NETWORK_AND_CONNECTIONS(
+        title = "Red y Conexiones",
+        subtitle = "Cifrado DNS, tráfico en tránsito y radios inalámbricos.",
+        icon = Icons.Outlined.WifiLock
+    ),
+    APPS_AND_PERMISSIONS(
+        title = "Aplicaciones y Permisos",
+        subtitle = "Permisos sensibles, instalación externa y accesibilidad.",
+        icon = Icons.Outlined.Apps
+    ),
+    SYSTEM_AND_HABIT(
+        title = "Integridad del Sistema y Hábito",
+        subtitle = "Actualizaciones, puertos de depuración, integridad y constancia.",
+        icon = Icons.Outlined.AdminPanelSettings
+    )
+}
+
+private fun sectionForCategory(category: CheckCategory): AuditSectionGroup = when (category) {
+    CheckCategory.PHYSICAL_DEVICE,
+    CheckCategory.STORAGE_ENCRYPTION,
+    CheckCategory.LOCKSCREEN_PRIVACY,
+    CheckCategory.SESSION_TIMEOUT -> AuditSectionGroup.DEVICE_AND_SCREEN
+
+    CheckCategory.IDENTITY_CREDENTIALS,
+    CheckCategory.TWO_FACTOR_AUTH -> AuditSectionGroup.ACCOUNTS_AND_AUTH
+
+    CheckCategory.NETWORK_PRIVACY,
+    CheckCategory.NETWORK_TUNNEL,
+    CheckCategory.WIRELESS_SURFACE -> AuditSectionGroup.NETWORK_AND_CONNECTIONS
+
+    CheckCategory.APP_PERMISSIONS,
+    CheckCategory.APP_INSTALLATION,
+    CheckCategory.ACCESSIBILITY_GUARD -> AuditSectionGroup.APPS_AND_PERMISSIONS
+
+    CheckCategory.DEVELOPMENT_INTERFACE,
+    CheckCategory.SYSTEM_INTEGRITY,
+    CheckCategory.OS_INTEGRITY,
+    CheckCategory.DIGITAL_HABIT -> AuditSectionGroup.SYSTEM_AND_HABIT
+}
 
 @Composable
 fun DashboardScreen(
@@ -100,8 +170,12 @@ fun DashboardScreen(
             }
 
             is DashboardUiState.Success -> {
-                val groupedChecks = remember(uiState.report.checks) {
-                    uiState.report.checks.groupBy { it.rank }
+                val groupedBySection = remember(uiState.report.checks) {
+                    val map = uiState.report.checks.groupBy { sectionForCategory(it.category) }
+                    AuditSectionGroup.entries.mapNotNull { group ->
+                        val items = map[group]?.sortedByDescending { it.pointsWeight }
+                        if (items.isNullOrEmpty()) null else group to items
+                    }
                 }
 
                 LazyColumn(
@@ -120,42 +194,65 @@ fun DashboardScreen(
 
                     item {
                         Text(
-                            text = "Toca cualquier verificación para abrir su guía paso a paso.",
+                            text = "Controles organizados por área de seguridad. Toca cualquiera para abrir su guía paso a paso.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted
                         )
                     }
 
-                    groupedChecks.forEach { (rank, checks) ->
-                        val passedInRank = checks.count { it.status == CheckStatus.SECURE }
+                    groupedBySection.forEach { (section, checks) ->
+                        val earnedSectionPts = checks
+                            .filter { it.status == CheckStatus.SECURE }
+                            .sumOf { it.pointsWeight }
+                        val maxSectionPts = checks.sumOf { it.pointsWeight }
+                        val allPassed = earnedSectionPts == maxSectionPts
 
-                        item(key = "header_${rank.name}") {
-                            Spacer(modifier = Modifier.height(4.dp))
+                        item(key = "section_${section.name}") {
+                            Spacer(modifier = Modifier.height(6.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.accentSurface)
+                                        .border(1.dp, colors.accent.copy(alpha = 0.3f), RoundedCornerShape(10.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = section.icon,
+                                        contentDescription = null,
+                                        tint = colors.accent,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Nivel ${rank.levelNumber} · ${rank.title}",
+                                        text = section.title,
                                         style = MaterialTheme.typography.titleLarge,
                                         color = colors.textPrimary
                                     )
                                     Text(
-                                        text = rank.subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        text = section.subtitle,
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = colors.textMuted
                                     )
                                 }
+
+                                Spacer(modifier = Modifier.width(8.dp))
+
                                 Text(
-                                    text = "$passedInRank/${checks.size}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (passedInRank == checks.size) {
-                                        colors.securityGreen
-                                    } else {
-                                        colors.accent
-                                    }
+                                    text = "$earnedSectionPts/$maxSectionPts pts",
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = if (allPassed) colors.securityGreen else colors.accent
                                 )
                             }
                         }

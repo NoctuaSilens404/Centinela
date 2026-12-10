@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +29,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.domain.model.AuditReport
+import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 @Composable
@@ -38,14 +40,21 @@ fun RankHeader(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
-    val progress = if (report.totalChecks > 0) {
-        report.passedChecks.toFloat() / report.totalChecks.toFloat()
+    val progress = if (report.maxPoints > 0) {
+        report.earnedPoints.toFloat() / report.maxPoints.toFloat()
     } else 0f
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        label = "rankProgressAnimation"
+        label = "scoreProgressAnimation"
     )
+
+    val completedLevel = AuditEngine.resolveCompletedRankLevel(report.checks)
+    val rankLabel = if (completedLevel >= 1) {
+        "Rango ${UserRank.fromLevel(completedLevel).title}"
+    } else {
+        "Iniciando en Polluelo"
+    }
 
     val accentColor = if (report.isRankCompleted) colors.securityGreen else colors.accent
 
@@ -64,14 +73,14 @@ fun RankHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "NIVEL ${report.rank.levelNumber} · ${report.rank.title.uppercase()}",
+                    text = "ÍNDICE DE DEFENSA · ${rankLabel.uppercase()}",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accent,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = report.rank.subtitle,
+                    text = "Postura de Seguridad",
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.textPrimary
                 )
@@ -79,17 +88,17 @@ fun RankHeader(
 
             Box(
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.accentSurface)
-                    .border(1.dp, colors.accent.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+                    .border(1.dp, colors.accent.copy(alpha = 0.3f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.VerifiedUser,
+                    imageVector = Icons.Outlined.Shield,
                     contentDescription = null,
                     tint = colors.accent,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -97,7 +106,7 @@ fun RankHeader(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = report.rank.focusDescription,
+            text = "Puntuación ponderada según la criticidad real de cada control en tu dispositivo.",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary
         )
@@ -110,7 +119,7 @@ fun RankHeader(
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
-                text = "${report.passedChecks} de ${report.totalChecks} verificaciones superadas",
+                text = "${report.earnedPoints} de ${report.maxPoints} pts (${report.passedChecks}/${report.totalChecks} controles)",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

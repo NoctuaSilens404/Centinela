@@ -202,91 +202,98 @@
         <div class="section-kicker">Estado actual del repositorio (v0.3.0-beta)</div>
         <h2 class="section-title">Todo lo que ya incluye Centinela hoy</h2>
         <p class="section-desc">
-          El proyecto cuenta ya con <strong>los 5 niveles completamente operativos</strong> en Android
-          (16 verificaciones nativas concurrentes), fichas educativas completas, onboarding inicial, sistema de posición mundial hasta el Top 1%,
-          temas adaptativos y recompensas desbloqueables.
+          Centinela cuenta con <strong>16 verificaciones nativas concurrentes</strong> organizadas por
+          <strong>5 áreas de seguridad con íconos identificables</strong>, puntuación ponderada por impacto real de riesgo,
+          <strong>5 rangos completos</strong> hasta el Top 1% mundial y un centro offline de <strong>Sabiduría Digital</strong>.
         </p>
 
         <div class="grid-2">
           <article class="card card-accent">
-            <span class="pill pill-green">Nivel 1 · Activo</span>
-            <h3>Polluelo — Primeros Pasos</h3>
-            <p>Higiene digital básica y defensa física del dispositivo.</p>
+            <span class="pill pill-green">Área 1 · 4 Controles</span>
+            <h3>Dispositivo Físico y Pantalla</h3>
+            <p>Defensa contra acceso físico, extracción de datos y espionaje visual.</p>
             <ul class="clean-list">
-              <li>Bloqueo de pantalla con escala comparativa de seguridad y privacidad</li>
+              <li>Bloqueo de pantalla con escala de seguridad y privacidad (PIN, patrón, biometría y contraseña alfanumérica)</li>
               <li>Cifrado de almacenamiento interno (FBE)</li>
-              <li>Estado de Depuración USB (ADB)</li>
-              <li>Antigüedad de parches de seguridad del sistema</li>
+              <li>Privacidad de notificaciones sensibles en pantalla bloqueada</li>
+              <li>Bloqueo automático de pantalla (tiempo de espera ≤ 60 segundos)</li>
             </ul>
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Nivel 2 · Activo</span>
-            <h3>Aprendiz — Navegación y Privacidad</h3>
-            <p>Reducción de huella digital y control de credenciales.</p>
+            <span class="pill pill-green">Área 2 · 2 Controles</span>
+            <h3>Cuentas y Autenticación</h3>
+            <p>Resguardo de credenciales maestras y segundo factor antirrobo.</p>
+            <ul class="clean-list">
+              <li>Detección de gestor de contraseñas y servicio de autocompletado (ej. Bitwarden, KeePassDX)</li>
+              <li>Detección de apps autenticadoras 2FA (TOTP) para sustituir códigos SMS vulnerables</li>
+              <li>Advertencia sobre riesgos de contraseñas guardadas sin respaldo maestro en navegadores</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent">
+            <span class="pill pill-green">Área 3 · 3 Controles</span>
+            <h3>Red y Conexiones</h3>
+            <p>Cifrado de tráfico, resolución DNS privada y superficie inalámbrica.</p>
             <ul class="clean-list">
               <li>DNS Privado cifrado (DNS-over-TLS / DoT)</li>
-              <li>Auditoría inteligente de permisos anómalos según categoría de app</li>
-              <li>Detección de gestor de contraseñas / Autocompletado (ej. Bitwarden)</li>
+              <li>Verificación de túnel VPN cifrado activo en el dispositivo</li>
+              <li>Control de exposición simultánea inalámbrica (Bluetooth y NFC)</li>
             </ul>
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Nivel 3 · Activo</span>
-            <h3>Vigilante — Datos y Redes</h3>
-            <p>Cifrado en tránsito, 2FA robusto y control de instalación.</p>
+            <span class="pill pill-green">Área 4 · 3 Controles</span>
+            <h3>Aplicaciones y Permisos</h3>
+            <p>Prevención de apps abusivas, troyanos APK y stalkerware.</p>
             <ul class="clean-list">
-              <li>Verificación de túnel VPN cifrado activo</li>
-              <li>Detección de apps autenticadoras 2FA (TOTP) para sustituir SMS</li>
-              <li>Auditoría de apps con permiso de orígenes desconocidos (APKs)</li>
-            </ul>
-          </article>
-
-          <article class="card card-accent">
-            <span class="pill pill-green">Nivel 4 · Activo</span>
-            <h3>Centinela — Hardening Avanzado</h3>
-            <p>Integridad del sistema, privacidad en bloqueo y superficie mínima.</p>
-            <ul class="clean-list">
-              <li>Integridad del SO (detección local de root y test-keys)</li>
-              <li>Privacidad de notificaciones sensibles en pantalla bloqueada</li>
-              <li>Control de superficie inalámbrica (Bluetooth y NFC)</li>
-              <li>Arsenal: Limpiador de metadatos EXIF offline y Modo Discreto</li>
+              <li>Auditoría inteligente de permisos anómalos según la categoría de cada app</li>
+              <li>Detección de apps con permiso para instalar paquetes externos (APKs)</li>
+              <li>Supervisión de Servicios de Accesibilidad contra espionaje de pantalla</li>
             </ul>
           </article>
         </div>
 
         <article class="card card-accent" style="margin-top: 16px;">
-          <span class="pill pill-green">Nivel 5 · Activo</span>
-          <h3>Gran Búho — Cultura, Anti-Spyware y Mentoría</h3>
-          <p>Defensa avanzada contra spyware, bloqueo de sesión y cultura preventiva familiar.</p>
+          <span class="pill pill-green">Área 5 · 4 Controles</span>
+          <h3>Integridad del Sistema y Hábito</h3>
+          <p>Verificación del sistema operativo, puertos de depuración y constancia preventiva.</p>
           <ul class="clean-list">
-            <li>Supervisión de Servicios de Accesibilidad (prevención contra troyanos bancarios y stalkerware)</li>
-            <li>Bloqueo automático de pantalla (tiempo de espera ≤ 60 segundos)</li>
+            <li>Integridad del SO (detección local de root, binarios <code>su</code> y compilaciones <code>test-keys</code>)</li>
+            <li>Antigüedad de parches de seguridad del sistema Android</li>
+            <li>Estado de Depuración USB (ADB) para evitar manipulación física por cable</li>
             <li>Hábito de higiene digital (constancia local de auditorías periódicas)</li>
-            <li>Recompensa: Protocolo de Contingencia Familiar compartible y tema Platino Monocromo</li>
           </ul>
         </article>
 
-        <div class="grid-2" style="margin-top: 16px;">
+        <div class="grid-3" style="margin-top: 16px;">
           <article class="card">
-            <span class="pill pill-cyan">Experiencia y Educación</span>
-            <h3>Fichas educativas y evolución de rangos</h3>
+            <span class="pill pill-cyan">Rangos y Motivación</span>
+            <h3>Puntuación ponderada y Próximo Ascenso</h3>
             <ul class="clean-list">
-              <li><strong>Diagnóstico visual claro:</strong> estado actual en verde (protegido) o rojo (requiere acción) en todos los rangos.</li>
-              <li><strong>Guías prácticas:</strong> secciones de <em>¿Por qué importa?</em>, <em>¿Qué verifica Centinela?</em>, escalas de menor a mayor seguridad y pasos concretos.</li>
-              <li><strong>5 emblemas evolutivos:</strong> el escudo del búho evoluciona de 1 pluma por lado en <em>Polluelo</em> hasta 5 plumas en <em>Gran Búho</em>.</li>
-              <li><strong>Posición mundial estimada:</strong> indicador de percentil (Top mundial) y récord personal guardado localmente.</li>
+              <li><strong>Índice por riesgo real:</strong> ningún ajuste menor bloquea injustamente tu avance hacia rangos superiores.</li>
+              <li><strong>Próximo Ascenso:</strong> indica cuántos puntos exactos faltan y las 3 acciones de mayor impacto para subir.</li>
+              <li><strong>5 emblemas evolutivos y blindaje:</strong> el escudo del búho crece de 1 a 5 plumas por lado hasta <em>Gran Búho</em> (Top 1%).</li>
             </ul>
           </article>
 
           <article class="card">
             <span class="pill pill-cyan">Recompensas y Arsenal</span>
-            <h3>Beneficios desbloqueables por nivel</h3>
+            <h3>Herramientas offline desbloqueables</h3>
             <ul class="clean-list">
-              <li><strong>Temas Pro exclusivos:</strong> <em>AMOLED Puro</em>, <em>Terminal Sobrio</em>, <em>Noctua Gold</em> y <em>Platino</em> (además de Sistema, Oscuro y Claro).</li>
-              <li><strong>Tarjetas de Rango compartibles (1080×1350):</strong> descarga o comparte tu logro y posición mundial sin exponer datos del equipo.</li>
-              <li><strong>Fondos de pantalla AMOLED:</strong> wallpapers con emblema del rango y marco perimetral azul neón guardables en galería.</li>
-              <li><strong>Arsenal 100% offline:</strong> Generador de contraseñas (<code>SecureRandom</code>) y Protocolo táctico ante robo de celular.</li>
+              <li><strong>7 temas visuales:</strong> Sistema, Oscuro, Claro y temas Pro (<em>AMOLED</em>, <em>Terminal</em>, <em>Noctua Gold</em> y <em>Platino</em>).</li>
+              <li><strong>Tarjetas y Fondos AMOLED:</strong> tarjetas de rango (1080×1350) y wallpapers con borde azul neón.</li>
+              <li><strong>Arsenal táctico:</strong> Generador de contraseñas, Limpiador EXIF offline, Modo Discreto (cambio de ícono), Protocolo ante robo y Contingencia Familiar.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-cyan">Sabiduría Digital</span>
+            <h3>Centro táctico y alternativas</h3>
+            <ul class="clean-list">
+              <li><strong>5 guías contra amenazas reales:</strong> Phishing con IA, SIM Swapping, Regla 3-2-1, Redes públicas y Primeros 15 min ante robo.</li>
+              <li><strong>Alternativas privadas verificadas:</strong> selección de navegador, gestor, 2FA, teclado offline, correo/nube y mensajería E2EE.</li>
+              <li><strong>Mitos vs. Realidad y Glosario:</strong> conceptos clave explicados sin jerga innecesaria.</li>
             </ul>
           </article>
         </div>
@@ -306,30 +313,30 @@
         <div class="roadmap-grid">
           <article class="card card-accent">
             <span class="pill pill-green">Corto plazo · En curso</span>
-            <h3>Consolidación v1.0 en Android</h3>
+            <h3>Consolidación Beta en Android</h3>
             <ul class="clean-list">
-              <li>Pruebas unitarias y verificación exhaustiva en dispositivos físicos Android (API 26–34).</li>
-              <li>Estabilización de los Niveles 1, 2 y 3 junto con el sistema de recompensas y tarjetas.</li>
-              <li>Publicación del primer instalador estable (APK) en <strong>GitHub Releases</strong>.</li>
+              <li><strong>Beta pública activa:</strong> instalador firmado publicado en <strong>GitHub Releases</strong> y base lista en <code>v0.3.0-beta</code>.</li>
+              <li>Verificación continua en dispositivos reales Android (API 26–34) y pruebas automatizadas de auditoría.</li>
+              <li>Ajustes finos de navegación directa a menús del sistema según fabricante (OEMs).</li>
             </ul>
           </article>
 
           <article class="card">
             <span class="pill pill-cyan">Mediano plazo</span>
-            <h3>Niveles 4 y 5 + Distribución abierta</h3>
+            <h3>Puntuación de Apps y F-Droid</h3>
             <ul class="clean-list">
-              <li><strong>Nivel 4 · Centinela:</strong> hardening avanzado, limpiador local de metadatos EXIF y modo discreto / cambio de ícono.</li>
-              <li><strong>Nivel 5 · Gran Búho:</strong> protocolos de contingencia familiar, cultura digital y certificado oficial Top 1%.</li>
-              <li>Publicación en <strong>F-Droid</strong> y <strong>Google Play</strong> con auditoría transparente.</li>
+              <li><strong>Evaluación granular de apps:</strong> puntuación escalonada según privacidad para navegador, buscador, teclado, correo, nube y calendario con enlaces verificados.</li>
+              <li>Publicación oficial en <strong>F-Droid</strong> (metadatos Fastlane y builds reproducibles ya preparados) y <strong>Google Play</strong>.</li>
+              <li>Lanzamiento de la versión estable <strong>v1.0</strong> auditada por la comunidad.</li>
             </ul>
           </article>
 
           <article class="card">
             <span class="pill pill-muted">Largo plazo</span>
-            <h3>Multiplataforma y ecosistema Noctua</h3>
+            <h3>Ecosistema propio Noctua Security</h3>
             <ul class="clean-list">
+              <li>Suite propia de herramientas privacy-first (navegador, teclado, correo, almacenamiento y calendario privados).</li>
               <li>Expansión de Centinela a escritorio (<strong>Linux</strong> y <strong>Windows</strong>) y <strong>iOS</strong>.</li>
-              <li>Nuevas utilidades especializadas en privacidad local y protección digital cotidiana.</li>
               <li>Academia y recursos abiertos de educación en ciberseguridad bajo <strong>Noctua Security</strong>.</li>
             </ul>
           </article>

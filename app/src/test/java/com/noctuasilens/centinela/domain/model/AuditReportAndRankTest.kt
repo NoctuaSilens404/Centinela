@@ -11,7 +11,8 @@ class AuditReportAndRankTest {
     private fun fakeCheck(
         id: String,
         rank: UserRank,
-        status: CheckStatus
+        status: CheckStatus,
+        weight: Int = 10
     ) = SecurityCheck(
         id = id,
         title = id,
@@ -19,16 +20,17 @@ class AuditReportAndRankTest {
         status = status,
         technicalDetails = id,
         category = CheckCategory.SYSTEM_INTEGRITY,
-        rank = rank
+        rank = rank,
+        pointsWeight = weight
     )
 
     @Test
-    fun `audit report calculates counts and score accurately`() {
+    fun `audit report calculates weighted score accurately`() {
         val checks = listOf(
-            fakeCheck("c1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("c2", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("c3", UserRank.POLLUELO, CheckStatus.WARNING),
-            fakeCheck("c4", UserRank.POLLUELO, CheckStatus.DANGER)
+            fakeCheck("c1", UserRank.POLLUELO, CheckStatus.SECURE, weight = 12),
+            fakeCheck("c2", UserRank.POLLUELO, CheckStatus.SECURE, weight = 8),
+            fakeCheck("c3", UserRank.POLLUELO, CheckStatus.WARNING, weight = 10),
+            fakeCheck("c4", UserRank.POLLUELO, CheckStatus.DANGER, weight = 10)
         )
         val report = AuditReport(rank = UserRank.POLLUELO, checks = checks)
 
@@ -36,6 +38,8 @@ class AuditReportAndRankTest {
         assertEquals(2, report.passedChecks)
         assertEquals(1, report.warningChecks)
         assertEquals(1, report.dangerChecks)
+        assertEquals(40, report.maxPoints)
+        assertEquals(20, report.earnedPoints)
         assertEquals(50, report.securityScore)
         assertFalse(report.isRankCompleted)
     }
@@ -48,53 +52,23 @@ class AuditReportAndRankTest {
     }
 
     @Test
-    fun `resolveRank promotes user only when prior levels are completely secure`() {
-        val onlyPollueloSecure = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.WARNING)
+    fun `weighted scoring allows high rank even if one minor polluelo check is missing`() {
+        // Falta un ajuste menor de Polluelo (peso 5 de 100 = 95%), pero todo lo crítico está seguro:
+        // No se queda bloqueado en Polluelo; conquista Nivel 4 (Centinela) y trabaja hacia Gran Búho.
+        val missingMinorPolluelo = listOf(
+            fakeCheck("adb", UserRank.POLLUELO, CheckStatus.WARNING, weight = 5),
+            fakeCheck("lock", UserRank.POLLUELO, CheckStatus.SECURE, weight = 25),
+            fakeCheck("dns", UserRank.APRENDIZ, CheckStatus.SECURE, weight = 25),
+            fakeCheck("2fa", UserRank.VIGILANTE, CheckStatus.SECURE, weight = 25),
+            fakeCheck("acc", UserRank.GRAN_BUHO, CheckStatus.SECURE, weight = 20)
         )
-        assertEquals(UserRank.APRENDIZ, AuditEngine.resolveRank(onlyPollueloSecure))
+        assertEquals(95, AuditEngine.calculateWeightedScore(missingMinorPolluelo))
+        assertEquals(4, AuditEngine.resolveCompletedRankLevel(missingMinorPolluelo))
+        assertEquals(UserRank.GRAN_BUHO, AuditEngine.resolveRank(missingMinorPolluelo))
 
-        val pollueloIncompleteAprendizSecure = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.DANGER),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE)
-        )
-        assertEquals(UserRank.POLLUELO, AuditEngine.resolveRank(pollueloIncompleteAprendizSecure))
-
-        val bothComplete = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
-            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.WARNING)
-        )
-        assertEquals(UserRank.VIGILANTE, AuditEngine.resolveRank(bothComplete))
-
-        val threeLevelsComplete = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
-            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
-            fakeCheck("c1", UserRank.CENTINELA, CheckStatus.WARNING)
-        )
-        assertEquals(UserRank.CENTINELA, AuditEngine.resolveRank(threeLevelsComplete))
-
-        val fourLevelsComplete = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
-            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
-            fakeCheck("c1", UserRank.CENTINELA, CheckStatus.SECURE),
-            fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.WARNING)
-        )
-        assertEquals(UserRank.GRAN_BUHO, AuditEngine.resolveRank(fourLevelsComplete))
-        // Aunque ya esté cursando Gran Búho (93%), el nivel completado al 100% es 4 (Centinela), no 5
-        assertEquals(4, AuditEngine.resolveCompletedRankLevel(fourLevelsComplete))
-
-        val allFiveComplete = listOf(
-            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
-            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
-            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
-            fakeCheck("c1", UserRank.CENTINELA, CheckStatus.SECURE),
-            fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.SECURE)
-        )
-        assertEquals(5, AuditEngine.resolveCompletedRankLevel(allFiveComplete))
+        // Al llegar al 100%, conquista Nivel 5 (Gran Búho) y desbloquea sus recompensas
+        val fullScore = missingMinorPolluelo.map { it.copy(status = CheckStatus.SECURE) }
+        assertEquals(5, AuditEngine.resolveCompletedRankLevel(fullScore))
     }
 
     @Test
@@ -108,11 +82,13 @@ class AuditReportAndRankTest {
         )
         val allDone = calculateGlobalStanding(
             AuditReport(
-                rank = UserRank.VIGILANTE,
+                rank = UserRank.GRAN_BUHO,
                 checks = listOf(
                     fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
                     fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
-                    fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE)
+                    fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
+                    fakeCheck("c1", UserRank.CENTINELA, CheckStatus.SECURE),
+                    fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.SECURE)
                 )
             )
         )

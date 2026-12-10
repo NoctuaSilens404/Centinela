@@ -55,3 +55,21 @@ Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo LICENSE pa
 
 Autor y Mantenimiento
 Desarrollado y mantenido por René O. Acosta (NoctuaSilens404).
+
+
+---
+
+## Visión de Evolución: Puntuación Escalonada por Riesgo y Ecosistema Noctua Security
+
+Centinela evoluciona hacia un **motor de evaluación de riesgo ponderado y recomendaciones escalonadas de soberanía digital**:
+
+1. **Puntuación Ponderada y Escalonada (Risk-Based Tiered Scoring)**:
+   * Ninguna configuración menor aislada bloquea artificialmente el avance global del usuario: cada control y aplicación aporta puntos proporcionales a su impacto real frente a amenazas físicas, de red o de vigilancia.
+   * En categorías de software (Navegador predeterminado, Motor de búsqueda, Teclado en pantalla, Gestor de contraseñas, 2FA, VPN, Correo electrónico, Almacenamiento en la nube y Calendario), la puntuación será **escalonada**:
+     * **Opción riesgosa o sin protección**: `0 pts`.
+     * **Opción buena / estándar**: puntaje intermedio.
+     * **Recomendada por Noctua Security**: puntaje máximo para la alternativa más privada, auditada y segura disponible en cada momento (actualizable conforme surjan mejores herramientas).
+2. **Catálogo Verificado Anti-Clones**:
+   * Cada recomendación mostrará su logotipo, explicación clara de por qué ofrece mayor privacidad/seguridad, los puntos que otorga y **enlaces directos verificados a F-Droid o Google Play Store** para descargas legítimas.
+3. **Futuro Ecosistema Propio de Noctua Security**:
+   * A largo plazo, **Noctua Security** desarrollará su propia suite integrada de aplicaciones enfocadas 100% en privacidad, cifrado y soberanía digital (navegación, teclado offline, correo, nube, calendario y utilidades defensivas), integradas de forma nativa con **Centinela**.

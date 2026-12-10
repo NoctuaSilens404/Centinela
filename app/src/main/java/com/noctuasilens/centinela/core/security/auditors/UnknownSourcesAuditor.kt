@@ -84,6 +84,7 @@ class UnknownSourcesAuditor : SecurityAuditor {
                 technicalDetails = "No se detectaron navegadores, chats ni utilidades de terceros con permiso activo para instalar aplicaciones externas.",
                 category = CheckCategory.APP_INSTALLATION,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -98,6 +99,7 @@ class UnknownSourcesAuditor : SecurityAuditor {
                 technicalDetails = "Estas aplicaciones tienen permiso para instalar otras apps externas:\n• $preview$extra",
                 category = CheckCategory.APP_INSTALLATION,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     label = "Revisar fuentes",

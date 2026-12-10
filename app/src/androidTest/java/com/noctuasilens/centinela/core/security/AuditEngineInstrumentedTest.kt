@@ -23,11 +23,11 @@ class AuditEngineInstrumentedTest {
         val report = engine.audit(context)
 
         assertEquals(16, report.totalChecks)
-        assertEquals(4, report.checks.count { it.rank == UserRank.POLLUELO })
+        assertEquals(5, report.checks.count { it.rank == UserRank.POLLUELO })
         assertEquals(3, report.checks.count { it.rank == UserRank.APRENDIZ })
         assertEquals(3, report.checks.count { it.rank == UserRank.VIGILANTE })
         assertEquals(3, report.checks.count { it.rank == UserRank.CENTINELA })
-        assertEquals(3, report.checks.count { it.rank == UserRank.GRAN_BUHO })
+        assertEquals(2, report.checks.count { it.rank == UserRank.GRAN_BUHO })
         assertTrue(report.securityScore in 0..100)
 
         val uniqueIds = report.checks.map { it.id }.toSet()

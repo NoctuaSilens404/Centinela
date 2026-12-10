@@ -28,36 +28,33 @@ import kotlinx.coroutines.withContext
 
 /**
  * Motor central de auditoría on-device.
- * Orquesta la ejecución concurrente de los 16 chequeos nativos a través de los 5 niveles.
+ * Orquesta los 16 chequeos nativos y calcula el rango mediante puntuación global ponderada por riesgo.
  */
 class AuditEngine(
     private val auditors: List<SecurityAuditor> = listOf(
-        // Nivel 1: Polluelo
+        // Nivel 1: Polluelo (Higiene física y base del dispositivo)
         ScreenLockAuditor(),
         StorageEncryptionAuditor(),
         AdbAuditor(),
         SecurityPatchAuditor(),
-        // Nivel 2: Aprendiz
+        AutoLockTimeoutAuditor(),
+        // Nivel 2: Aprendiz (Navegación, permisos y credenciales)
         PrivateDnsAuditor(),
         SensitivePermissionsAuditor(),
         PasswordManagerAuditor(),
-        // Nivel 3: Vigilante
+        // Nivel 3: Vigilante (Tránsito, 2FA y control de instalación)
         VpnTunnelAuditor(),
         AuthenticatorAppAuditor(),
         UnknownSourcesAuditor(),
-        // Nivel 4: Centinela
+        // Nivel 4: Centinela (Integridad y superficie de ataque)
         SystemIntegrityAuditor(),
         LockscreenPrivacyAuditor(),
         WirelessSurfaceAuditor(),
-        // Nivel 5: Gran Búho
+        // Nivel 5: Gran Búho (Anti-spyware avanzado y hábito continuo)
         AccessibilityGuardAuditor(),
-        AutoLockTimeoutAuditor(),
         AuditStreakAuditor()
     )
 ) {
-    /**
-     * Ejecuta la auditoría completa de forma asíncrona en Dispatchers.IO y calcula el rango actual.
-     */
     suspend fun audit(context: Context): AuditReport =
         withContext(Dispatchers.IO) {
             val checks = auditors
@@ -73,44 +70,45 @@ class AuditEngine(
         }
 
     companion object {
+        fun calculateWeightedScore(checks: List<SecurityCheck>): Int {
+            if (checks.isEmpty()) return 0
+            val maxPts = checks.sumOf { it.pointsWeight.coerceAtLeast(1) }
+            if (maxPts == 0) return 0
+            val earnedPts = checks
+                .filter { it.status == CheckStatus.SECURE }
+                .sumOf { it.pointsWeight.coerceAtLeast(1) }
+            return ((earnedPts.toDouble() / maxPts) * 100).toInt()
+        }
+
         /**
-         * Determina el rango alcanzado según los niveles superados al 100%.
+         * Nivel más alto conquistado según puntuación ponderada por impacto/riesgo:
+         * ningún ajuste aislado de bajo peso en niveles iniciales bloquea injustamente al usuario,
+         * mientras que Gran Búho exige excelencia casi total (>= 98%).
          */
-        fun resolveRank(checks: List<SecurityCheck>): UserRank {
-            fun isRankCleared(rank: UserRank): Boolean {
-                val subset = checks.filter { it.rank == rank }
-                return subset.isNotEmpty() && subset.all { it.status == CheckStatus.SECURE }
-            }
-
-            val pollueloCleared = isRankCleared(UserRank.POLLUELO)
-            val aprendizCleared = isRankCleared(UserRank.APRENDIZ)
-            val vigilanteCleared = isRankCleared(UserRank.VIGILANTE)
-            val centinelaCleared = isRankCleared(UserRank.CENTINELA)
-
+        fun resolveCompletedRankLevel(checks: List<SecurityCheck>): Int {
+            if (checks.isEmpty()) return 0
+            val score = calculateWeightedScore(checks)
             return when {
-                pollueloCleared && aprendizCleared && vigilanteCleared && centinelaCleared -> UserRank.GRAN_BUHO
-                pollueloCleared && aprendizCleared && vigilanteCleared -> UserRank.CENTINELA
-                pollueloCleared && aprendizCleared -> UserRank.VIGILANTE
-                pollueloCleared -> UserRank.APRENDIZ
-                else -> UserRank.POLLUELO
+                score >= 98 -> 5
+                score >= 82 -> 4
+                score >= 65 -> 3
+                score >= 45 -> 2
+                score >= 25 -> 1
+                else -> 0
             }
         }
 
         /**
-         * Devuelve el nivel más alto (0 a 5) completado estrictamente al 100% de forma consecutiva.
-         * Las recompensas de un rango solo se desbloquean cuando ese rango está completado al 100%.
+         * Rango activo en el que el usuario se encuentra trabajando actualmente.
          */
-        fun resolveCompletedRankLevel(checks: List<SecurityCheck>): Int {
-            var completed = 0
-            for (rank in UserRank.entries) {
-                val subset = checks.filter { it.rank == rank }
-                if (subset.isNotEmpty() && subset.all { it.status == CheckStatus.SECURE }) {
-                    completed = rank.levelNumber
-                } else {
-                    break
-                }
+        fun resolveRank(checks: List<SecurityCheck>): UserRank {
+            return when (resolveCompletedRankLevel(checks)) {
+                5, 4 -> UserRank.GRAN_BUHO
+                3 -> UserRank.CENTINELA
+                2 -> UserRank.VIGILANTE
+                1 -> UserRank.APRENDIZ
+                else -> UserRank.POLLUELO
             }
-            return completed
         }
     }
 }

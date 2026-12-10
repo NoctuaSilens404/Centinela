@@ -53,6 +53,7 @@ class AccessibilityGuardAuditor : SecurityAuditor {
                 technicalDetails = "No hay servicios de accesibilidad activos leyendo tu pantalla ni interceptando toques.",
                 category = CheckCategory.ACCESSIBILITY_GUARD,
                 rank = UserRank.GRAN_BUHO,
+                pointsWeight = 8,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -77,6 +78,7 @@ class AccessibilityGuardAuditor : SecurityAuditor {
             technicalDetails = "Verifica que reconoces y necesitas cada servicio de accesibilidad activo:\n• ${labels.joinToString("\n• ")}",
             category = CheckCategory.ACCESSIBILITY_GUARD,
             rank = UserRank.GRAN_BUHO,
+            pointsWeight = 8,
             remedyAction = RemedyAction.OpenSettings(
                 intentAction = Settings.ACTION_ACCESSIBILITY_SETTINGS,
                 label = "Revisar Accesibilidad"

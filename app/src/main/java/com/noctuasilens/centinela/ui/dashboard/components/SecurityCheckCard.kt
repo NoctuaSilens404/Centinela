@@ -103,7 +103,7 @@ fun SecurityCheckCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = statusText,
+                            text = "$statusText · ${check.pointsWeight} pts",
                             style = MaterialTheme.typography.labelSmall,
                             color = statusColor
                         )

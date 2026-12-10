@@ -92,6 +92,7 @@ class SystemIntegrityAuditor : SecurityAuditor {
                 technicalDetails = "El sistema operativo reporta firmas oficiales y no se detectaron binarios 'su' ni gestores de superusuario que comprometan el aislamiento.",
                 category = CheckCategory.OS_INTEGRITY,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 8,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -104,6 +105,7 @@ class SystemIntegrityAuditor : SecurityAuditor {
                 technicalDetails = "Hallazgos locales de integridad:\n• ${findings.joinToString("\n• ")}",
                 category = CheckCategory.OS_INTEGRITY,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 8,
                 remedyAction = RemedyAction.None,
                 education = education
             )

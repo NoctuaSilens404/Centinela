@@ -65,6 +65,7 @@ class StorageEncryptionAuditor : SecurityAuditor {
                 technicalDetails = "Tus archivos y bases de datos están protegidos contra extracción mediante conexión forense o desmontaje de chip.",
                 category = CheckCategory.STORAGE_ENCRYPTION,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 10,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -77,6 +78,7 @@ class StorageEncryptionAuditor : SecurityAuditor {
                 technicalDetails = "El almacenamiento del dispositivo no se encuentra cifrado. Si se pierde o es robado, los datos pueden leerse directamente.",
                 category = CheckCategory.STORAGE_ENCRYPTION,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 10,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_SECURITY_SETTINGS,
                     label = "Ajustes de Seguridad"

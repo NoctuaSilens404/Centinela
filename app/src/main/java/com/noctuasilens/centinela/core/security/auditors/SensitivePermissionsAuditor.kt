@@ -90,6 +90,7 @@ class SensitivePermissionsAuditor : SecurityAuditor {
                 technicalDetails = "No se detectaron aplicaciones de terceros con permisos desproporcionados para su categoría (como SMS, llamadas o sensores en utilidades/juegos).",
                 category = CheckCategory.APP_PERMISSIONS,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -104,6 +105,7 @@ class SensitivePermissionsAuditor : SecurityAuditor {
                 technicalDetails = "Se detectaron permisos poco habituales para el tipo de aplicación:\n• $preview$extra",
                 category = CheckCategory.APP_PERMISSIONS,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_SECURITY_SETTINGS,
                     label = "Revisar permisos",

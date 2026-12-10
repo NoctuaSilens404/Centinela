@@ -11,9 +11,9 @@ import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.domain.model.UserRank
 
 /**
- * Diagnóstico (Nivel Gran Búho): Tiempo de Bloqueo Automático de Pantalla
+ * Diagnóstico (Nivel Polluelo): Tiempo de Bloqueo Automático de Pantalla
  * Componente SDK: Settings.System.SCREEN_OFF_TIMEOUT
- * Criterio: Tiempo de espera <= 60 segundos para evitar sesiones abiertas por descuido.
+ * Criterio: Higiene física básica — tiempo de espera <= 60 segundos para evitar sesiones abiertas por descuido.
  */
 class AutoLockTimeoutAuditor : SecurityAuditor {
     override val checkId: String = "auto_lock_timeout"
@@ -49,7 +49,8 @@ class AutoLockTimeoutAuditor : SecurityAuditor {
                 status = CheckStatus.SECURE,
                 technicalDetails = "Tu pantalla se apaga automáticamente tras $seconds segundos de inactividad, reduciendo la ventana de exposición física.",
                 category = CheckCategory.SESSION_TIMEOUT,
-                rank = UserRank.GRAN_BUHO,
+                rank = UserRank.POLLUELO,
+                pointsWeight = 4,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -63,7 +64,8 @@ class AutoLockTimeoutAuditor : SecurityAuditor {
                 status = CheckStatus.WARNING,
                 technicalDetails = "Tu pantalla permanece encendida $readable tras dejar de usarla. Se recomienda configurarla en 30 o 60 segundos.",
                 category = CheckCategory.SESSION_TIMEOUT,
-                rank = UserRank.GRAN_BUHO,
+                rank = UserRank.POLLUELO,
+                pointsWeight = 4,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_DISPLAY_SETTINGS,
                     label = "Ajustes de Pantalla"

@@ -52,6 +52,7 @@ class PrivateDnsAuditor : SecurityAuditor {
                 technicalDetails = "El soporte nativo de DNS Privado (DoT) se introdujo en Android 9 (API 28). En esta versión se recomienda usar una app VPN/DNS confiable.",
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -70,6 +71,7 @@ class PrivateDnsAuditor : SecurityAuditor {
                 technicalDetails = "Conéctate a Wi-Fi o datos móviles y vuelve a auditar para inspeccionar el estado del DNS Privado.",
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
                     label = "Abrir Conexiones",
@@ -91,6 +93,7 @@ class PrivateDnsAuditor : SecurityAuditor {
                 technicalDetails = "Las consultas DNS del dispositivo se cifran mediante DNS-over-TLS usando el proveedor configurado: $serverName.",
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -103,6 +106,7 @@ class PrivateDnsAuditor : SecurityAuditor {
                 technicalDetails = "El DNS Privado está en modo Automático. Configurar manualmente un proveedor con filtrado mejora la protección contra rastreadores y phishing.",
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
                     label = "Configurar DNS Privado",
@@ -119,6 +123,7 @@ class PrivateDnsAuditor : SecurityAuditor {
                 technicalDetails = "Las resoluciones de nombres de dominio no están protegidas por DNS-over-TLS a nivel de sistema. Entra en Más conexiones → DNS privado para configurarlo.",
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
                     label = "Activar DNS Privado",

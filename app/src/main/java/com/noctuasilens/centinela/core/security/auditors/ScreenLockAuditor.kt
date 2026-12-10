@@ -49,6 +49,7 @@ class ScreenLockAuditor : SecurityAuditor {
                 technicalDetails = "El dispositivo cuenta con un mecanismo de bloqueo criptográfico y autenticación activa.",
                 category = CheckCategory.PHYSICAL_DEVICE,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 12,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -61,6 +62,7 @@ class ScreenLockAuditor : SecurityAuditor {
                 technicalDetails = "Cualquier persona con acceso físico al dispositivo puede acceder a tus fotos, chats y aplicaciones.",
                 category = CheckCategory.PHYSICAL_DEVICE,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 12,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_SECURITY_SETTINGS,
                     label = "Configurar Bloqueo"

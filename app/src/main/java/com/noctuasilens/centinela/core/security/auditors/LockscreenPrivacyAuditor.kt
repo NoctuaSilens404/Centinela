@@ -60,6 +60,7 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
                 technicalDetails = detail,
                 category = CheckCategory.LOCKSCREEN_PRIVACY,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -72,6 +73,7 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
                 technicalDetails = "Tus notificaciones muestran contenido privado en la pantalla bloqueada. Ruta habitual: Configuración → Notificaciones y barra de estado → Pantalla de bloqueo.",
                 category = CheckCategory.LOCKSCREEN_PRIVACY,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = "android.settings.NOTIFICATION_SETTINGS",
                     label = "Abrir Notificaciones",

@@ -50,6 +50,7 @@ class WirelessSurfaceAuditor : SecurityAuditor {
                 technicalDetails = "Las interfaces de proximidad (Bluetooth y NFC) están apagadas, reduciendo al mínimo la superficie de ataque física y el rastreo pasivo.",
                 category = CheckCategory.WIRELESS_SURFACE,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 3,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -62,6 +63,7 @@ class WirelessSurfaceAuditor : SecurityAuditor {
                 technicalDetails = "Tanto Bluetooth como NFC están encendidos. Apagar los radios de proximidad que no estés usando ahora reduce exposición física y ahorra batería.",
                 category = CheckCategory.WIRELESS_SURFACE,
                 rank = UserRank.CENTINELA,
+                pointsWeight = 3,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
                     label = "Gestionar Conexiones",
@@ -83,6 +85,7 @@ class WirelessSurfaceAuditor : SecurityAuditor {
                     technicalDetails = "Solo $activeOne se encuentra encendido. Recuerda desactivarlo cuando termines de usarlo en espacios públicos.",
                     category = CheckCategory.WIRELESS_SURFACE,
                     rank = UserRank.CENTINELA,
+                pointsWeight = 3,
                     remedyAction = RemedyAction.None,
                     education = education
                 )

@@ -86,6 +86,7 @@ class AuthenticatorAppAuditor : SecurityAuditor {
                 technicalDetails = "Se detectó herramienta compatible con códigos TOTP: ${uniqueFound.joinToString(", ")}. Recuerda respaldar tu bóveda 2FA de forma cifrada.",
                 category = CheckCategory.TWO_FACTOR_AUTH,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = 9,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -98,6 +99,7 @@ class AuthenticatorAppAuditor : SecurityAuditor {
                 technicalDetails = "No se encontró ninguna app autenticadora TOTP reconocida en el dispositivo. Depender solo de códigos por SMS te expone a ataques de SIM Swapping.",
                 category = CheckCategory.TWO_FACTOR_AUTH,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = 9,
                 remedyAction = RemedyAction.None,
                 education = education
             )

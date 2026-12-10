@@ -45,6 +45,7 @@ class SecurityPatchAuditor : SecurityAuditor {
                 technicalDetails = "El fabricante del dispositivo no reportó una fecha de parche estándar en Build.VERSION.SECURITY_PATCH.",
                 category = CheckCategory.SYSTEM_INTEGRITY,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_DEVICE_INFO_SETTINGS,
                     label = "Ajustes del Dispositivo"
@@ -67,6 +68,7 @@ class SecurityPatchAuditor : SecurityAuditor {
                     technicalDetails = "La fecha actual del reloj del dispositivo es anterior al parche ($patchString), lo que puede afectar certificados y verificaciones.",
                     category = CheckCategory.SYSTEM_INTEGRITY,
                     rank = UserRank.POLLUELO,
+                pointsWeight = 6,
                     remedyAction = RemedyAction.OpenSettings(
                         intentAction = Settings.ACTION_DATE_SETTINGS,
                         label = "Revisar Fecha y Hora"
@@ -82,6 +84,7 @@ class SecurityPatchAuditor : SecurityAuditor {
                     technicalDetails = "Tu dispositivo cuenta con actualizaciones de seguridad recientes (hace $daysDiff días), protegiéndote contra vulnerabilidades CVE conocidas.",
                     category = CheckCategory.SYSTEM_INTEGRITY,
                     rank = UserRank.POLLUELO,
+                pointsWeight = 6,
                     remedyAction = RemedyAction.None,
                     education = education
                 )
@@ -94,6 +97,7 @@ class SecurityPatchAuditor : SecurityAuditor {
                     technicalDetails = "La última actualización de seguridad data del $patchString. Dispositivos sin parches recientes pueden ser vulnerables a exploits documentados.",
                     category = CheckCategory.SYSTEM_INTEGRITY,
                     rank = UserRank.POLLUELO,
+                pointsWeight = 6,
                     remedyAction = RemedyAction.OpenSettings(
                         intentAction = Settings.ACTION_DEVICE_INFO_SETTINGS,
                         label = "Buscar Actualizaciones"
@@ -110,6 +114,7 @@ class SecurityPatchAuditor : SecurityAuditor {
                 technicalDetails = "Formato de fecha no reconocido para el parche de seguridad.",
                 category = CheckCategory.SYSTEM_INTEGRITY,
                 rank = UserRank.POLLUELO,
+                pointsWeight = 6,
                 remedyAction = RemedyAction.None,
                 education = education
             )

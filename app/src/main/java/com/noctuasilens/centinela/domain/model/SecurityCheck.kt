@@ -67,6 +67,7 @@ data class SecurityCheck(
     val technicalDetails: String,
     val category: CheckCategory,
     val rank: UserRank = UserRank.POLLUELO,
+    val pointsWeight: Int = 5,
     val remedyAction: RemedyAction = RemedyAction.None,
     val education: CheckEducation? = null
 )

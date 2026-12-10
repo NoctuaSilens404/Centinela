@@ -38,6 +38,7 @@ class AuditStreakAuditor : SecurityAuditor {
                 technicalDetails = "Has auditado tu dispositivo en $daysCount días distintos, demostrando un hábito constante de prevención digital.",
                 category = CheckCategory.DIGITAL_HABIT,
                 rank = UserRank.GRAN_BUHO,
+                pointsWeight = 4,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -50,6 +51,7 @@ class AuditStreakAuditor : SecurityAuditor {
                 technicalDetails = "Llevas $daysCount día(s) registrado(s) de auditoría local. Realiza revisiones en al menos 3 días distintos para consolidar el hábito de Gran Búho.",
                 category = CheckCategory.DIGITAL_HABIT,
                 rank = UserRank.GRAN_BUHO,
+                pointsWeight = 4,
                 remedyAction = RemedyAction.None,
                 education = education
             )

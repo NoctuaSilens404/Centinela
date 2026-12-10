@@ -60,6 +60,7 @@ class PasswordManagerAuditor : SecurityAuditor {
                 technicalDetails = "El dispositivo no reportó soporte para la API nativa de AutofillManager.",
                 category = CheckCategory.IDENTITY_CREDENTIALS,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 9,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -86,6 +87,7 @@ class PasswordManagerAuditor : SecurityAuditor {
                 technicalDetails = details,
                 category = CheckCategory.IDENTITY_CREDENTIALS,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 9,
                 remedyAction = RemedyAction.None,
                 education = education
             )
@@ -98,6 +100,7 @@ class PasswordManagerAuditor : SecurityAuditor {
                 technicalDetails = "No hay un servicio de autocompletado activo en Android. Configurar una bóveda cifrada evita la reutilización de claves.",
                 category = CheckCategory.IDENTITY_CREDENTIALS,
                 rank = UserRank.APRENDIZ,
+                pointsWeight = 9,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
                     label = "Configurar Autocompletado",

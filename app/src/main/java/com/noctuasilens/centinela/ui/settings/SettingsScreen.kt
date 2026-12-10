@@ -168,7 +168,7 @@ fun SettingsScreen(
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "Alcanza el rango ${reqRank.title} para desbloquear este tema",
+                                            "Completa el 100% del rango ${reqRank.title} para desbloquear este tema",
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -184,7 +184,7 @@ fun SettingsScreen(
                                     color = if (unlocked) colors.textPrimary else colors.textMuted
                                 )
                                 Text(
-                                    text = if (unlocked) "Desbloqueado (${reqRank.title})" else "Requiere Nivel ${reqRank.levelNumber} · ${reqRank.title}",
+                                    text = if (unlocked) "Desbloqueado (${reqRank.title} 100%)" else "Requiere completar Nivel ${reqRank.levelNumber} · ${reqRank.title}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.textMuted
                                 )

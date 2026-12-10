@@ -50,9 +50,9 @@ class AuditEngineInstrumentedTest {
             prefs.setThemeMode(ThemeMode.AMOLED)
             assertEquals(ThemeMode.AMOLED, AppPreferences(context).settings.value.themeMode)
 
-            prefs.recordAuditResult(rankLevel = 2, securityScore = 70, timestamp = 123456789L)
+            prefs.recordAuditResult(completedRankLevel = 2, securityScore = 70, timestamp = 123456789L)
             val reloaded = AppPreferences(context).progress.value
-            assertTrue(reloaded.highestRankLevel >= 2)
+            assertTrue(reloaded.highestCompletedRankLevel >= 2)
             assertTrue(reloaded.bestSecurityScore >= 70)
         } finally {
             prefs.setThemeMode(originalTheme)

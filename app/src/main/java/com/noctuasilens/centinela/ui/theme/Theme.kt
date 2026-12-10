@@ -24,7 +24,10 @@ data class CentinelaColors(
     val surfaceElevated: Color,
     val surfaceBorder: Color,
     val accent: Color,
+    val onAccent: Color,
     val accentSurface: Color,
+    val emblemFill: Color,
+    val emblemPrimaryStroke: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textMuted: Color,
@@ -41,7 +44,10 @@ private val DarkCentinelaColors = CentinelaColors(
     surfaceElevated = SurfaceElevatedDark,
     surfaceBorder = SurfaceBorderDark,
     accent = AccentCyanDark,
+    onAccent = Color(0xFF06131F),
     accentSurface = AccentCyanSurfaceDark,
+    emblemFill = Color(0xFF0B1928),
+    emblemPrimaryStroke = AccentCyanDark,
     textPrimary = TextPrimaryDark,
     textSecondary = TextSecondaryDark,
     textMuted = TextMutedDark,
@@ -58,7 +64,10 @@ private val LightCentinelaColors = CentinelaColors(
     surfaceElevated = SurfaceElevatedLight,
     surfaceBorder = SurfaceBorderLight,
     accent = AccentCyanLight,
+    onAccent = Color.White,
     accentSurface = AccentCyanSurfaceLight,
+    emblemFill = Color(0xFF0C2238),
+    emblemPrimaryStroke = Color(0xFF38BDF8),
     textPrimary = TextPrimaryLight,
     textSecondary = TextSecondaryLight,
     textMuted = TextMutedLight,
@@ -68,42 +77,72 @@ private val LightCentinelaColors = CentinelaColors(
     isDark = false
 )
 
+// Nivel 2: Negro OLED absoluto + Índigo eléctrico y texto lavanda claro
 private val AmoledCentinelaColors = DarkCentinelaColors.copy(
     background = Color(0xFF000000),
-    surface = Color(0xFF05070A),
-    surfaceCard = Color(0xFF0B0F14),
-    surfaceElevated = Color(0xFF121821),
-    surfaceBorder = Color(0xFF1D2736)
+    surface = Color(0xFF05050B),
+    surfaceCard = Color(0xFF0A0A14),
+    surfaceElevated = Color(0xFF121224),
+    surfaceBorder = Color(0xFF252347),
+    accent = AccentAmoledIndigo,
+    onAccent = Color(0xFF070714),
+    accentSurface = AccentAmoledIndigoSurface,
+    emblemFill = Color(0xFF0D0C22),
+    emblemPrimaryStroke = AccentAmoledIndigo,
+    textPrimary = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFB4BEFE),
+    textMuted = Color(0xFF73799C)
 )
 
+// Nivel 3: Consola táctica + Verde fósforo y tipografía menta/salvia
 private val TerminalCentinelaColors = DarkCentinelaColors.copy(
-    background = Color(0xFF070B08),
-    surface = Color(0xFF0C120E),
-    surfaceCard = Color(0xFF111A14),
-    surfaceElevated = Color(0xFF17241B),
-    surfaceBorder = Color(0xFF1F3325),
+    background = Color(0xFF040A07),
+    surface = Color(0xFF07120C),
+    surfaceCard = Color(0xFF0C1C14),
+    surfaceElevated = Color(0xFF12281D),
+    surfaceBorder = Color(0xFF1E4230),
     accent = AccentTerminal,
-    accentSurface = AccentTerminalSurface
+    onAccent = Color(0xFF03170E),
+    accentSurface = AccentTerminalSurface,
+    emblemFill = Color(0xFF082015),
+    emblemPrimaryStroke = AccentTerminal,
+    textPrimary = Color(0xFFECFDF5),
+    textSecondary = Color(0xFF88BFA4),
+    textMuted = Color(0xFF56826D)
 )
 
+// Nivel 4: Carbón cálido + Oro Noctua y tipografía marfil/bronce
 private val NoctuaGoldCentinelaColors = DarkCentinelaColors.copy(
-    background = Color(0xFF0B0C10),
-    surface = Color(0xFF12141A),
-    surfaceCard = Color(0xFF171A21),
-    surfaceElevated = Color(0xFF1F232C),
-    surfaceBorder = Color(0xFF2B303B),
+    background = Color(0xFF0C0A07),
+    surface = Color(0xFF14100B),
+    surfaceCard = Color(0xFF1C160F),
+    surfaceElevated = Color(0xFF261E14),
+    surfaceBorder = Color(0xFF423320),
     accent = AccentNoctuaGold,
-    accentSurface = AccentNoctuaGoldSurface
+    onAccent = Color(0xFF1A1204),
+    accentSurface = AccentNoctuaGoldSurface,
+    emblemFill = Color(0xFF21180B),
+    emblemPrimaryStroke = AccentNoctuaGold,
+    textPrimary = Color(0xFFFEFCE8),
+    textSecondary = Color(0xFFD1C0A3),
+    textMuted = Color(0xFF8C7B61)
 )
 
+// Nivel 5: Acero monocromo + Platino brillante
 private val PlatinumCentinelaColors = DarkCentinelaColors.copy(
-    background = Color(0xFF090A0C),
-    surface = Color(0xFF111317),
-    surfaceCard = Color(0xFF16181D),
-    surfaceElevated = Color(0xFF1F2229),
-    surfaceBorder = Color(0xFF2D313B),
+    background = Color(0xFF0B0C0F),
+    surface = Color(0xFF12141A),
+    surfaceCard = Color(0xFF181B22),
+    surfaceElevated = Color(0xFF222630),
+    surfaceBorder = Color(0xFF3A404F),
     accent = AccentPlatinum,
-    accentSurface = AccentPlatinumSurface
+    onAccent = Color(0xFF0B0C0F),
+    accentSurface = AccentPlatinumSurface,
+    emblemFill = Color(0xFF161920),
+    emblemPrimaryStroke = AccentPlatinum,
+    textPrimary = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFB8C1D1),
+    textMuted = Color(0xFF7A8394)
 )
 
 val LocalCentinelaColors = staticCompositionLocalOf { DarkCentinelaColors }
@@ -133,7 +172,7 @@ fun CentinelaTheme(
     val materialScheme = if (centinelaColors.isDark) {
         darkColorScheme(
             primary = centinelaColors.accent,
-            onPrimary = centinelaColors.background,
+            onPrimary = centinelaColors.onAccent,
             primaryContainer = centinelaColors.accentSurface,
             onPrimaryContainer = centinelaColors.accent,
             secondary = centinelaColors.securityGreen,
@@ -149,7 +188,7 @@ fun CentinelaTheme(
     } else {
         lightColorScheme(
             primary = centinelaColors.accent,
-            onPrimary = Color.White,
+            onPrimary = centinelaColors.onAccent,
             primaryContainer = centinelaColors.accentSurface,
             onPrimaryContainer = centinelaColors.accent,
             secondary = centinelaColors.securityGreen,
@@ -170,7 +209,7 @@ fun CentinelaTheme(
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 @Suppress("DEPRECATION")
-                window.statusBarColor = centinelaColors.background.toArgb()
+                window.statusBarColor = centinelaColors.surface.toArgb()
                 @Suppress("DEPRECATION")
                 window.navigationBarColor = centinelaColors.surface.toArgb()
                 val controller = WindowCompat.getInsetsController(window, view)

@@ -25,22 +25,30 @@ fun RankEmblem(
     rank: UserRank,
     isActive: Boolean,
     size: Dp = 48.dp,
+    forceBrandCyan: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
-    // El escudo activo mantiene fondo marino profundo en ambos temas para preservar
-    // los trazos luminosos del búho; los rangos inactivos se adaptan al tema claro/oscuro.
-    val primaryStroke = if (isActive) Color(0xFF38BDF8) else colors.textMuted
+    // Adapta el color del escudo y trazos al tema activo (salvo en la tarjeta de marca exportable)
+    val primaryStroke = when {
+        !isActive -> colors.textMuted
+        forceBrandCyan -> Color(0xFF38BDF8)
+        else -> colors.emblemPrimaryStroke
+    }
     val brightStroke = when {
         isActive -> Color(0xFFF1F5F9)
         colors.isDark -> colors.textMuted.copy(alpha = 0.78f)
         else -> colors.textSecondary
     }
     val midStroke = when {
-        isActive -> Color(0xFF94A3B8)
+        isActive -> colors.textSecondary
         else -> colors.textMuted.copy(alpha = 0.55f)
     }
-    val deepFill = if (isActive) Color(0xFF0B1928) else colors.surfaceElevated
+    val deepFill = when {
+        !isActive -> colors.surfaceElevated
+        forceBrandCyan -> Color(0xFF0B1928)
+        else -> colors.emblemFill
+    }
 
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width

@@ -84,6 +84,17 @@ class AuditReportAndRankTest {
             fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.WARNING)
         )
         assertEquals(UserRank.GRAN_BUHO, AuditEngine.resolveRank(fourLevelsComplete))
+        // Aunque ya esté cursando Gran Búho (93%), el nivel completado al 100% es 4 (Centinela), no 5
+        assertEquals(4, AuditEngine.resolveCompletedRankLevel(fourLevelsComplete))
+
+        val allFiveComplete = listOf(
+            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
+            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
+            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
+            fakeCheck("c1", UserRank.CENTINELA, CheckStatus.SECURE),
+            fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.SECURE)
+        )
+        assertEquals(5, AuditEngine.resolveCompletedRankLevel(allFiveComplete))
     }
 
     @Test

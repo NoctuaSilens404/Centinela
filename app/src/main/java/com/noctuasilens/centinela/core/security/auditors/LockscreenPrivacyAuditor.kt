@@ -21,8 +21,8 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
         whyItMatters = "Incluso con una contraseña alfanumérica larga, si las notificaciones muestran su contenido completo en la pantalla bloqueada, cualquiera que tome tu teléfono unos segundos puede leer códigos de verificación, mensajes bancarios o enlaces de recuperación sin desbloquearlo.",
         whatWeCheck = "Centinela consulta Settings.Secure para confirmar si Android oculta el contenido sensible de las notificaciones cuando el dispositivo está bloqueado.",
         stepByStepFix = listOf(
-            "Pulsa 'Ajustes de Notificaciones' (o abre Ajustes → Notificaciones).",
-            "Entra en 'Notificaciones en pantalla de bloqueo' (o Privacidad → Notificaciones).",
+            "Pulsa el botón para abrir 'Notificaciones y barra de estado' (o entra desde Configuración → Notificaciones).",
+            "Toca en 'Pantalla de bloqueo' → 'Mostrar notificaciones en la pantalla de bloqueo'.",
             "Selecciona 'Ocultar contenido sensible' o 'No mostrar notificaciones'.",
             "Regresa a Centinela para confirmar que la protección quedó activa."
         ),
@@ -69,13 +69,16 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
                 title = "Privacidad en Pantalla Bloqueada",
                 shortDescription = "Notificaciones visibles sin desbloquear el equipo.",
                 status = CheckStatus.WARNING,
-                technicalDetails = "Tus notificaciones muestran contenido privado en la pantalla bloqueada, lo que permite leer códigos de seguridad y mensajes sin ingresar tu contraseña.",
+                technicalDetails = "Tus notificaciones muestran contenido privado en la pantalla bloqueada. Ruta habitual: Configuración → Notificaciones y barra de estado → Pantalla de bloqueo.",
                 category = CheckCategory.LOCKSCREEN_PRIVACY,
                 rank = UserRank.CENTINELA,
                 remedyAction = RemedyAction.OpenSettings(
-                    intentAction = Settings.ACTION_SECURITY_SETTINGS,
-                    label = "Ocultar Contenido Sensible",
-                    fallbackActions = listOf(Settings.ACTION_PRIVACY_SETTINGS)
+                    intentAction = "android.settings.NOTIFICATION_SETTINGS",
+                    label = "Abrir Notificaciones",
+                    fallbackActions = listOf(
+                        "android.settings.ALL_APPS_NOTIFICATION_SETTINGS",
+                        Settings.ACTION_SOUND_SETTINGS
+                    )
                 ),
                 education = education
             )

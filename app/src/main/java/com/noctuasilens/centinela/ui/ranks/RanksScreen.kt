@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.core.rewards.WallpaperGenerator
+import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserProgress
 import com.noctuasilens.centinela.domain.model.AuditReport
@@ -88,7 +89,13 @@ fun RanksScreen(
         label = "globalPercentileAnimation"
     )
 
-    val effectiveUnlockedLevel = maxOf(currentRank.levelNumber, progress.highestRankLevel)
+    val liveCompletedLevel = report?.let { AuditEngine.resolveCompletedRankLevel(it.checks) } ?: 0
+    val effectiveCompletedLevel = maxOf(liveCompletedLevel, progress.highestCompletedRankLevel)
+    val heroRank = if (effectiveCompletedLevel >= 1) {
+        UserRank.fromLevel(effectiveCompletedLevel)
+    } else {
+        UserRank.POLLUELO
+    }
 
     var showPasswordGenerator by remember { mutableStateOf(false) }
     var showEmergencyProtocol by remember { mutableStateOf(false) }
@@ -136,7 +143,7 @@ fun RanksScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 RankEmblem(
-                    rank = currentRank,
+                    rank = heroRank,
                     isActive = true,
                     size = 128.dp
                 )
@@ -173,8 +180,14 @@ fun RanksScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
+                val rankStatusLine = when {
+                    effectiveCompletedLevel >= 5 -> "Rango conquistado: Gran Búho · 100% Completado"
+                    effectiveCompletedLevel >= 1 -> "Rango conquistado: ${heroRank.title} · En curso: ${currentRank.title}"
+                    else -> "En curso: Polluelo · Nivel 1"
+                }
+
                 Text(
-                    text = "Rango actual: ${currentRank.title} · Nivel ${currentRank.levelNumber}",
+                    text = rankStatusLine,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.accent,
                     textAlign = TextAlign.Center
@@ -235,16 +248,17 @@ fun RanksScreen(
         }
 
         items(UserRank.entries) { rank ->
-            val isCompleted = rank.levelNumber < currentRank.levelNumber
-            val isCurrent = rank == currentRank
-            val isAvailable = rank.levelNumber <= 5 && !isCurrent && !isCompleted
-            val isUnlocked = effectiveUnlockedLevel >= rank.levelNumber
-            val isHighlighted = isCurrent || isCompleted
+            val rankChecks = report?.checks?.filter { it.rank == rank }.orEmpty()
+            val passedInRank = rankChecks.count { it.status == com.noctuasilens.centinela.domain.model.CheckStatus.SECURE }
+            val isCompleted = effectiveCompletedLevel >= rank.levelNumber
+            val isInProgress = rank == currentRank && !isCompleted
+            val isUnlocked = isCompleted
+            val isHighlighted = isCompleted || isInProgress
             val rewards = rewardsForRank(rank)
 
             val borderColor = when {
-                isCurrent -> colors.accent.copy(alpha = 0.55f)
-                isCompleted -> colors.securityGreen.copy(alpha = 0.4f)
+                isCompleted -> colors.securityGreen.copy(alpha = 0.45f)
+                isInProgress -> colors.accent.copy(alpha = 0.55f)
                 else -> colors.surfaceBorder
             }
 
@@ -281,10 +295,10 @@ fun RanksScreen(
                             )
 
                             val (badgeLabel, badgeColor) = when {
-                                isCompleted -> "Superado" to colors.securityGreen
-                                isCurrent -> "Activo" to colors.accent
-                                isAvailable -> "Disponible" to colors.accent
-                                else -> "Próximamente" to colors.textMuted
+                                isCompleted -> "Completado" to colors.securityGreen
+                                isInProgress && rankChecks.isNotEmpty() -> "En curso ($passedInRank/${rankChecks.size})" to colors.accent
+                                isInProgress -> "En curso" to colors.accent
+                                else -> "Pendiente" to colors.textMuted
                             }
 
                             Box(
@@ -325,7 +339,11 @@ fun RanksScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = if (isUnlocked) "RECOMPENSAS DESBLOQUEADAS" else "RECOMPENSAS AL ALCANZAR ESTE NIVEL",
+                        text = when {
+                            isUnlocked -> "RECOMPENSAS DESBLOQUEADAS"
+                            isInProgress -> "COMPLETA ESTE NIVEL AL 100% PARA DESBLOQUEAR"
+                            else -> "RECOMPENSAS AL COMPLETAR ESTE NIVEL"
+                        },
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp
@@ -345,7 +363,7 @@ fun RanksScreen(
                                     if (!isUnlocked) {
                                         Toast.makeText(
                                             context,
-                                            "Se desbloquea al alcanzar el rango ${rank.title}",
+                                            "Completa el 100% de ${rank.title} para desbloquear esta recompensa",
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         return@RewardRow

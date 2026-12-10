@@ -44,8 +44,9 @@ class DashboardViewModel(
             _uiState.value = DashboardUiState.Loading
             try {
                 val report = auditEngine.audit(getApplication())
+                val completedLevel = AuditEngine.resolveCompletedRankLevel(report.checks)
                 appPreferences.recordAuditResult(
-                    rankLevel = report.rank.levelNumber,
+                    completedRankLevel = completedLevel,
                     securityScore = report.securityScore,
                     timestamp = report.timestamp
                 )

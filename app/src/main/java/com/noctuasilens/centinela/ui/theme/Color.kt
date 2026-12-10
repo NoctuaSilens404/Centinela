@@ -2,43 +2,46 @@ package com.noctuasilens.centinela.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// --- Modo Oscuro base (Pizarra profunda + Cian técnico) ---
+// --- Modo Oscuro base (Pizarra marina + Cian técnico) ---
 val BackgroundDark = Color(0xFF0A0E14)
-val SurfaceDark = Color(0xFF10161F)
-val SurfaceCardDark = Color(0xFF151D28)
-val SurfaceElevatedDark = Color(0xFF1C2634)
-val SurfaceBorderDark = Color(0xFF233042)
+val SurfaceDark = Color(0xFF101722)
+val SurfaceCardDark = Color(0xFF151F2E)
+val SurfaceElevatedDark = Color(0xFF1C293B)
+val SurfaceBorderDark = Color(0xFF27384F)
 
 val AccentCyanDark = Color(0xFF38BDF8)
-val AccentCyanSurfaceDark = Color(0x1A38BDF8)
+val AccentCyanSurfaceDark = Color(0x2638BDF8)
 
 val TextPrimaryDark = Color(0xFFF1F5F9)
 val TextSecondaryDark = Color(0xFF94A3B8)
 val TextMutedDark = Color(0xFF64748B)
 
-// --- Modo Claro (Gris hielo limpio + Azul acero) ---
-val BackgroundLight = Color(0xFFF8FAFC)
-val SurfaceLight = Color(0xFFFFFFFF)
+// --- Modo Claro (Perla ejecutiva + Azul Cobalto) ---
+val BackgroundLight = Color(0xFFEFF4F9)
+val SurfaceLight = Color(0xFFE2EBF4)
 val SurfaceCardLight = Color(0xFFFFFFFF)
 val SurfaceElevatedLight = Color(0xFFF1F5F9)
-val SurfaceBorderLight = Color(0xFFE2E8F0)
+val SurfaceBorderLight = Color(0xFFCBD5E1)
 
-val AccentCyanLight = Color(0xFF0284C7)
-val AccentCyanSurfaceLight = Color(0x140284C7)
+val AccentCyanLight = Color(0xFF0369A1)
+val AccentCyanSurfaceLight = Color(0x1F0369A1)
 
 val TextPrimaryLight = Color(0xFF0F172A)
-val TextSecondaryLight = Color(0xFF475569)
+val TextSecondaryLight = Color(0xFF334155)
 val TextMutedLight = Color(0xFF64748B)
 
-// --- Temas Pro Desbloqueables ---
-val AccentTerminal = Color(0xFF22C55E)
-val AccentTerminalSurface = Color(0x1A22C55E)
+// --- Temas Pro Desbloqueables (identidad visual marcada en pantalla, botones y letra) ---
+val AccentAmoledIndigo = Color(0xFF818CF8)
+val AccentAmoledIndigoSurface = Color(0x29818CF8)
 
-val AccentNoctuaGold = Color(0xFFE5A93B)
-val AccentNoctuaGoldSurface = Color(0x1AE5A93B)
+val AccentTerminal = Color(0xFF34D399)
+val AccentTerminalSurface = Color(0x2634D399)
 
-val AccentPlatinum = Color(0xFFE2E8F0)
-val AccentPlatinumSurface = Color(0x1AE2E8F0)
+val AccentNoctuaGold = Color(0xFFFBBF24)
+val AccentNoctuaGoldSurface = Color(0x26FBBF24)
+
+val AccentPlatinum = Color(0xFFF1F5F9)
+val AccentPlatinumSurface = Color(0x24F1F5F9)
 
 // --- Estados semánticos compartidos ---
 val SecurityGreen = Color(0xFF10B981)

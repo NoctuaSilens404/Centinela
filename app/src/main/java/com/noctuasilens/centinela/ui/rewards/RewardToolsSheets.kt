@@ -152,7 +152,8 @@ fun RankCardPreviewSheet(
                     RankEmblem(
                         rank = rank,
                         isActive = true,
-                        size = 140.dp
+                        size = 140.dp,
+                        forceBrandCyan = true
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))

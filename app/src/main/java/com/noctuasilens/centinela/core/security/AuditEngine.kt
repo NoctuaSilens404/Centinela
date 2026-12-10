@@ -95,5 +95,22 @@ class AuditEngine(
                 else -> UserRank.POLLUELO
             }
         }
+
+        /**
+         * Devuelve el nivel más alto (0 a 5) completado estrictamente al 100% de forma consecutiva.
+         * Las recompensas de un rango solo se desbloquean cuando ese rango está completado al 100%.
+         */
+        fun resolveCompletedRankLevel(checks: List<SecurityCheck>): Int {
+            var completed = 0
+            for (rank in UserRank.entries) {
+                val subset = checks.filter { it.rank == rank }
+                if (subset.isNotEmpty() && subset.all { it.status == CheckStatus.SECURE }) {
+                    completed = rank.levelNumber
+                } else {
+                    break
+                }
+            }
+            return completed
+        }
     }
 }

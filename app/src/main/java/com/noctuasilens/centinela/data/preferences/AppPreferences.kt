@@ -7,18 +7,18 @@ import kotlinx.coroutines.flow.asStateFlow
 
 enum class ThemeMode(
     val label: String,
-    val requiredRankLevel: Int = 1
+    val requiredRankLevel: Int = 0
 ) {
-    SYSTEM("Sistema", 1),
-    DARK("Oscuro", 1),
-    LIGHT("Claro", 1),
-    AMOLED("AMOLED Puro", 2),
-    TERMINAL("Terminal", 3),
+    SYSTEM("Sistema", 0),
+    DARK("Oscuro", 0),
+    LIGHT("Claro", 0),
+    AMOLED("AMOLED Índigo", 2),
+    TERMINAL("Terminal Fósforo", 3),
     NOCTUA_GOLD("Noctua Gold", 4),
-    PLATINUM("Platino", 5);
+    PLATINUM("Platino Élite", 5);
 
     val isProTheme: Boolean
-        get() = requiredRankLevel > 1
+        get() = requiredRankLevel > 0
 }
 
 data class UserSettings(
@@ -29,7 +29,7 @@ data class UserSettings(
 )
 
 data class UserProgress(
-    val highestRankLevel: Int = 1,
+    val highestCompletedRankLevel: Int = 0,
     val bestSecurityScore: Int = 0,
     val lastAuditTimestamp: Long = 0L,
     val auditDaysCount: Int = 0
@@ -59,7 +59,7 @@ class AppPreferences(context: Context) {
     private fun readProgress(): UserProgress {
         val days = prefs.getStringSet(KEY_AUDIT_DAYS, emptySet()) ?: emptySet()
         return UserProgress(
-            highestRankLevel = prefs.getInt(KEY_HIGHEST_RANK, 1),
+            highestCompletedRankLevel = prefs.getInt(KEY_HIGHEST_COMPLETED_RANK, 0),
             bestSecurityScore = prefs.getInt(KEY_BEST_SCORE, 0),
             lastAuditTimestamp = prefs.getLong(KEY_LAST_AUDIT, 0L),
             auditDaysCount = days.size
@@ -86,21 +86,28 @@ class AppPreferences(context: Context) {
         _settings.value = _settings.value.copy(hasCompletedOnboarding = true)
     }
 
-    fun recordAuditResult(rankLevel: Int, securityScore: Int, timestamp: Long) {
+    fun recordAuditResult(completedRankLevel: Int, securityScore: Int, timestamp: Long) {
         val current = _progress.value
-        val newHighest = maxOf(current.highestRankLevel, rankLevel)
+        val newHighestCompleted = maxOf(current.highestCompletedRankLevel, completedRankLevel)
         val newBest = maxOf(current.bestSecurityScore, securityScore)
         val todayKey = java.time.LocalDate.now().toString()
         val updatedDays = (prefs.getStringSet(KEY_AUDIT_DAYS, emptySet()) ?: emptySet()) + todayKey
 
         prefs.edit()
-            .putInt(KEY_HIGHEST_RANK, newHighest)
+            .putInt(KEY_HIGHEST_COMPLETED_RANK, newHighestCompleted)
             .putInt(KEY_BEST_SCORE, newBest)
             .putLong(KEY_LAST_AUDIT, timestamp)
             .putStringSet(KEY_AUDIT_DAYS, updatedDays)
             .apply()
+
+        // Si tenía activo un tema Pro de un nivel aún no completado al 100%, regresa a DARK
+        val activeTheme = _settings.value.themeMode
+        if (activeTheme.requiredRankLevel > newHighestCompleted) {
+            setThemeMode(ThemeMode.DARK)
+        }
+
         _progress.value = UserProgress(
-            highestRankLevel = newHighest,
+            highestCompletedRankLevel = newHighestCompleted,
             bestSecurityScore = newBest,
             lastAuditTimestamp = timestamp,
             auditDaysCount = updatedDays.size
@@ -113,7 +120,7 @@ class AppPreferences(context: Context) {
             .remove(KEY_AUTO_AUDIT_ON_RESUME)
             .remove(KEY_SHOW_SPLASH)
             .apply()
-        _settings.value = UserSettings()
+        _settings.value = UserSettings(hasCompletedOnboarding = _settings.value.hasCompletedOnboarding)
     }
 
     private companion object {
@@ -122,7 +129,7 @@ class AppPreferences(context: Context) {
         const val KEY_AUTO_AUDIT_ON_RESUME = "auto_audit_on_resume"
         const val KEY_SHOW_SPLASH = "show_splash"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
-        const val KEY_HIGHEST_RANK = "highest_rank_level"
+        const val KEY_HIGHEST_COMPLETED_RANK = "highest_completed_rank_v2"
         const val KEY_BEST_SCORE = "best_security_score"
         const val KEY_LAST_AUDIT = "last_audit_timestamp"
         const val KEY_AUDIT_DAYS = "audit_days_set"

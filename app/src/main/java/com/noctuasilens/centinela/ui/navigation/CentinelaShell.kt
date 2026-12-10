@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserProgress
 import com.noctuasilens.centinela.data.preferences.UserSettings
@@ -82,6 +83,8 @@ fun CentinelaShell(
 
     val currentReport = (uiState as? DashboardUiState.Success)?.report
     val currentRank = currentReport?.rank ?: UserRank.POLLUELO
+    val liveCompletedLevel = currentReport?.let { AuditEngine.resolveCompletedRankLevel(it.checks) } ?: 0
+    val effectiveCompletedLevel = maxOf(liveCompletedLevel, progress.highestCompletedRankLevel)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -152,7 +155,7 @@ fun CentinelaShell(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = colors.background
+                        containerColor = colors.surface
                     )
                 )
                 HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
@@ -206,7 +209,7 @@ fun CentinelaShell(
             if (showSettings) {
                 SettingsScreen(
                     settings = settings,
-                    unlockedRankLevel = maxOf(currentRank.levelNumber, progress.highestRankLevel),
+                    unlockedRankLevel = effectiveCompletedLevel,
                     onThemeModeChange = onThemeModeChange,
                     onAutoAuditChange = onAutoAuditChange,
                     onShowSplashChange = onShowSplashChange,

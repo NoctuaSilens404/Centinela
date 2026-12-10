@@ -75,6 +75,15 @@ class AuditReportAndRankTest {
             fakeCheck("c1", UserRank.CENTINELA, CheckStatus.WARNING)
         )
         assertEquals(UserRank.CENTINELA, AuditEngine.resolveRank(threeLevelsComplete))
+
+        val fourLevelsComplete = listOf(
+            fakeCheck("p1", UserRank.POLLUELO, CheckStatus.SECURE),
+            fakeCheck("a1", UserRank.APRENDIZ, CheckStatus.SECURE),
+            fakeCheck("v1", UserRank.VIGILANTE, CheckStatus.SECURE),
+            fakeCheck("c1", UserRank.CENTINELA, CheckStatus.SECURE),
+            fakeCheck("g1", UserRank.GRAN_BUHO, CheckStatus.WARNING)
+        )
+        assertEquals(UserRank.GRAN_BUHO, AuditEngine.resolveRank(fourLevelsComplete))
     }
 
     @Test

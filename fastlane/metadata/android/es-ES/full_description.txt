@@ -12,4 +12,5 @@ Qué audita y ofrece:
 - Nivel 2 (Aprendiz): DNS Privado (DoT), auditoría inteligente de permisos anómalos y gestor de contraseñas.
 - Nivel 3 (Vigilante): Cifrado en tránsito (VPN), apps 2FA sin SMS y control de orígenes desconocidos.
 - Nivel 4 (Centinela): Integridad del SO (root/test-keys), privacidad en pantalla bloqueada y superficie inalámbrica (Bluetooth/NFC).
-- Arsenal offline y recompensas: Temas Pro (AMOLED, Terminal, Gold, Platino), generador de contraseñas con SecureRandom, limpiador de metadatos EXIF, modo discreto, tarjetas de rango y fondos AMOLED.
+- Nivel 5 (Gran Búho): Supervisión de servicios de accesibilidad (anti-spyware), bloqueo automático de pantalla y hábito de auditoría continua.
+- Arsenal offline y recompensas: Temas Pro (AMOLED, Terminal, Gold, Platino), generador de contraseñas con SecureRandom, limpiador de metadatos EXIF, modo discreto, protocolo de contingencia familiar, tarjetas de rango y fondos AMOLED.

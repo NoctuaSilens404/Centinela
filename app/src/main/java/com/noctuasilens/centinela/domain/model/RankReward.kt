@@ -9,7 +9,8 @@ enum class RewardKind {
     EMERGENCY_PROTOCOL,
     SHARE_RANK_CARD,
     EXIF_CLEANER,
-    APP_ICON_SWITCHER
+    APP_ICON_SWITCHER,
+    FAMILY_PROTOCOL
 }
 
 data class RankReward(
@@ -157,6 +158,13 @@ fun rewardsForRank(rank: UserRank): List<RankReward> = when (rank) {
             requiredRank = UserRank.GRAN_BUHO,
             kind = RewardKind.THEME,
             themeMode = ThemeMode.PLATINUM
+        ),
+        RankReward(
+            id = "family_protocol_gran_buho",
+            title = "Mentoría: Protocolo de Contingencia Familiar",
+            description = "Guía compartible de 5 reglas para proteger a tu familia contra estafas.",
+            requiredRank = UserRank.GRAN_BUHO,
+            kind = RewardKind.FAMILY_PROTOCOL
         ),
         RankReward(
             id = "wallpaper_gran_buho",

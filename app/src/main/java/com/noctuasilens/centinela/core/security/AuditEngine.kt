@@ -1,8 +1,11 @@
 package com.noctuasilens.centinela.core.security
 
 import android.content.Context
+import com.noctuasilens.centinela.core.security.auditors.AccessibilityGuardAuditor
 import com.noctuasilens.centinela.core.security.auditors.AdbAuditor
+import com.noctuasilens.centinela.core.security.auditors.AuditStreakAuditor
 import com.noctuasilens.centinela.core.security.auditors.AuthenticatorAppAuditor
+import com.noctuasilens.centinela.core.security.auditors.AutoLockTimeoutAuditor
 import com.noctuasilens.centinela.core.security.auditors.LockscreenPrivacyAuditor
 import com.noctuasilens.centinela.core.security.auditors.PasswordManagerAuditor
 import com.noctuasilens.centinela.core.security.auditors.PrivateDnsAuditor
@@ -25,7 +28,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Motor central de auditoría on-device.
- * Orquesta la ejecución concurrente de los chequeos definidos para los niveles activos.
+ * Orquesta la ejecución concurrente de los 16 chequeos nativos a través de los 5 niveles.
  */
 class AuditEngine(
     private val auditors: List<SecurityAuditor> = listOf(
@@ -45,7 +48,11 @@ class AuditEngine(
         // Nivel 4: Centinela
         SystemIntegrityAuditor(),
         LockscreenPrivacyAuditor(),
-        WirelessSurfaceAuditor()
+        WirelessSurfaceAuditor(),
+        // Nivel 5: Gran Búho
+        AccessibilityGuardAuditor(),
+        AutoLockTimeoutAuditor(),
+        AuditStreakAuditor()
     )
 ) {
     /**
@@ -70,21 +77,21 @@ class AuditEngine(
          * Determina el rango alcanzado según los niveles superados al 100%.
          */
         fun resolveRank(checks: List<SecurityCheck>): UserRank {
-            val pollueloChecks = checks.filter { it.rank == UserRank.POLLUELO }
-            val aprendizChecks = checks.filter { it.rank == UserRank.APRENDIZ }
-            val vigilanteChecks = checks.filter { it.rank == UserRank.VIGILANTE }
+            fun isRankCleared(rank: UserRank): Boolean {
+                val subset = checks.filter { it.rank == rank }
+                return subset.isNotEmpty() && subset.all { it.status == CheckStatus.SECURE }
+            }
 
-            val pollueloCompleted = pollueloChecks.isNotEmpty() &&
-                pollueloChecks.all { it.status == CheckStatus.SECURE }
-            val aprendizCompleted = aprendizChecks.isNotEmpty() &&
-                aprendizChecks.all { it.status == CheckStatus.SECURE }
-            val vigilanteCompleted = vigilanteChecks.isNotEmpty() &&
-                vigilanteChecks.all { it.status == CheckStatus.SECURE }
+            val pollueloCleared = isRankCleared(UserRank.POLLUELO)
+            val aprendizCleared = isRankCleared(UserRank.APRENDIZ)
+            val vigilanteCleared = isRankCleared(UserRank.VIGILANTE)
+            val centinelaCleared = isRankCleared(UserRank.CENTINELA)
 
             return when {
-                pollueloCompleted && aprendizCompleted && vigilanteCompleted -> UserRank.CENTINELA
-                pollueloCompleted && aprendizCompleted -> UserRank.VIGILANTE
-                pollueloCompleted -> UserRank.APRENDIZ
+                pollueloCleared && aprendizCleared && vigilanteCleared && centinelaCleared -> UserRank.GRAN_BUHO
+                pollueloCleared && aprendizCleared && vigilanteCleared -> UserRank.CENTINELA
+                pollueloCleared && aprendizCleared -> UserRank.VIGILANTE
+                pollueloCleared -> UserRank.APRENDIZ
                 else -> UserRank.POLLUELO
             }
         }

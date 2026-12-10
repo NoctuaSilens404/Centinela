@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Password
@@ -63,6 +64,7 @@ import com.noctuasilens.centinela.ui.ranks.components.RankEmblem
 import com.noctuasilens.centinela.ui.rewards.AppIconSwitcherSheet
 import com.noctuasilens.centinela.ui.rewards.EmergencyProtocolSheet
 import com.noctuasilens.centinela.ui.rewards.ExifCleanerSheet
+import com.noctuasilens.centinela.ui.rewards.FamilyContingencySheet
 import com.noctuasilens.centinela.ui.rewards.PasswordGeneratorSheet
 import com.noctuasilens.centinela.ui.rewards.RankCardPreviewSheet
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
@@ -92,6 +94,7 @@ fun RanksScreen(
     var showEmergencyProtocol by remember { mutableStateOf(false) }
     var showExifCleaner by remember { mutableStateOf(false) }
     var showIconSwitcher by remember { mutableStateOf(false) }
+    var showFamilyProtocol by remember { mutableStateOf(false) }
     var rankCardPreviewTarget by remember { mutableStateOf<UserRank?>(null) }
 
     if (showPasswordGenerator) {
@@ -105,6 +108,9 @@ fun RanksScreen(
     }
     if (showIconSwitcher) {
         AppIconSwitcherSheet(onDismiss = { showIconSwitcher = false })
+    }
+    if (showFamilyProtocol) {
+        FamilyContingencySheet(onDismiss = { showFamilyProtocol = false })
     }
     rankCardPreviewTarget?.let { targetRank ->
         RankCardPreviewSheet(
@@ -231,7 +237,7 @@ fun RanksScreen(
         items(UserRank.entries) { rank ->
             val isCompleted = rank.levelNumber < currentRank.levelNumber
             val isCurrent = rank == currentRank
-            val isAvailable = rank.levelNumber <= 4 && !isCurrent && !isCompleted
+            val isAvailable = rank.levelNumber <= 5 && !isCurrent && !isCompleted
             val isUnlocked = effectiveUnlockedLevel >= rank.levelNumber
             val isHighlighted = isCurrent || isCompleted
             val rewards = rewardsForRank(rank)
@@ -389,6 +395,9 @@ fun RanksScreen(
                                         RewardKind.APP_ICON_SWITCHER -> {
                                             showIconSwitcher = true
                                         }
+                                        RewardKind.FAMILY_PROTOCOL -> {
+                                            showFamilyProtocol = true
+                                        }
                                     }
                                 }
                             )
@@ -416,6 +425,7 @@ private fun RewardRow(
         RewardKind.SHARE_RANK_CARD -> Icons.Outlined.Share
         RewardKind.EXIF_CLEANER -> Icons.Outlined.CleaningServices
         RewardKind.APP_ICON_SWITCHER -> Icons.Outlined.AppShortcut
+        RewardKind.FAMILY_PROTOCOL -> Icons.Outlined.Groups
     }
 
     Row(

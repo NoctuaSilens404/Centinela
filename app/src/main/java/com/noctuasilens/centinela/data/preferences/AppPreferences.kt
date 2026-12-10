@@ -31,7 +31,8 @@ data class UserSettings(
 data class UserProgress(
     val highestRankLevel: Int = 1,
     val bestSecurityScore: Int = 0,
-    val lastAuditTimestamp: Long = 0L
+    val lastAuditTimestamp: Long = 0L,
+    val auditDaysCount: Int = 0
 )
 
 class AppPreferences(context: Context) {
@@ -56,10 +57,12 @@ class AppPreferences(context: Context) {
     }
 
     private fun readProgress(): UserProgress {
+        val days = prefs.getStringSet(KEY_AUDIT_DAYS, emptySet()) ?: emptySet()
         return UserProgress(
             highestRankLevel = prefs.getInt(KEY_HIGHEST_RANK, 1),
             bestSecurityScore = prefs.getInt(KEY_BEST_SCORE, 0),
-            lastAuditTimestamp = prefs.getLong(KEY_LAST_AUDIT, 0L)
+            lastAuditTimestamp = prefs.getLong(KEY_LAST_AUDIT, 0L),
+            auditDaysCount = days.size
         )
     }
 
@@ -87,15 +90,20 @@ class AppPreferences(context: Context) {
         val current = _progress.value
         val newHighest = maxOf(current.highestRankLevel, rankLevel)
         val newBest = maxOf(current.bestSecurityScore, securityScore)
+        val todayKey = java.time.LocalDate.now().toString()
+        val updatedDays = (prefs.getStringSet(KEY_AUDIT_DAYS, emptySet()) ?: emptySet()) + todayKey
+
         prefs.edit()
             .putInt(KEY_HIGHEST_RANK, newHighest)
             .putInt(KEY_BEST_SCORE, newBest)
             .putLong(KEY_LAST_AUDIT, timestamp)
+            .putStringSet(KEY_AUDIT_DAYS, updatedDays)
             .apply()
         _progress.value = UserProgress(
             highestRankLevel = newHighest,
             bestSecurityScore = newBest,
-            lastAuditTimestamp = timestamp
+            lastAuditTimestamp = timestamp,
+            auditDaysCount = updatedDays.size
         )
     }
 
@@ -117,5 +125,6 @@ class AppPreferences(context: Context) {
         const val KEY_HIGHEST_RANK = "highest_rank_level"
         const val KEY_BEST_SCORE = "best_security_score"
         const val KEY_LAST_AUDIT = "last_audit_timestamp"
+        const val KEY_AUDIT_DAYS = "audit_days_set"
     }
 }

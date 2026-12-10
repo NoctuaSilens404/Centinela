@@ -16,21 +16,22 @@ import org.junit.runner.RunWith
 class AuditEngineInstrumentedTest {
 
     @Test
-    fun auditEngineRunsAllThirteenChecksOnRealDeviceWithoutErrors() = runBlocking {
+    fun auditEngineRunsAllSixteenChecksOnRealDeviceWithoutErrors() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val engine = AuditEngine()
 
         val report = engine.audit(context)
 
-        assertEquals(13, report.totalChecks)
+        assertEquals(16, report.totalChecks)
         assertEquals(4, report.checks.count { it.rank == UserRank.POLLUELO })
         assertEquals(3, report.checks.count { it.rank == UserRank.APRENDIZ })
         assertEquals(3, report.checks.count { it.rank == UserRank.VIGILANTE })
         assertEquals(3, report.checks.count { it.rank == UserRank.CENTINELA })
+        assertEquals(3, report.checks.count { it.rank == UserRank.GRAN_BUHO })
         assertTrue(report.securityScore in 0..100)
 
         val uniqueIds = report.checks.map { it.id }.toSet()
-        assertEquals(13, uniqueIds.size)
+        assertEquals(16, uniqueIds.size)
 
         report.checks.forEach { check ->
             assertTrue("Title must not be blank for ${check.id}", check.title.isNotBlank())

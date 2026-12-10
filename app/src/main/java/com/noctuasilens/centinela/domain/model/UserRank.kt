@@ -74,6 +74,7 @@ fun calculateGlobalStanding(report: AuditReport?): GlobalStanding {
     val pollueloChecks = report.checks.filter { it.rank == UserRank.POLLUELO }
     val aprendizChecks = report.checks.filter { it.rank == UserRank.APRENDIZ }
     val vigilanteChecks = report.checks.filter { it.rank == UserRank.VIGILANTE }
+    val centinelaChecks = report.checks.filter { it.rank == UserRank.CENTINELA }
 
     val pollueloRatio = if (pollueloChecks.isEmpty()) 0f else {
         pollueloChecks.count { it.status == CheckStatus.SECURE }.toFloat() / pollueloChecks.size
@@ -84,17 +85,21 @@ fun calculateGlobalStanding(report: AuditReport?): GlobalStanding {
     val vigilanteRatio = if (vigilanteChecks.isEmpty()) 0f else {
         vigilanteChecks.count { it.status == CheckStatus.SECURE }.toFloat() / vigilanteChecks.size
     }
+    val centinelaRatio = if (centinelaChecks.isEmpty()) 0f else {
+        centinelaChecks.count { it.status == CheckStatus.SECURE }.toFloat() / centinelaChecks.size
+    }
 
-    // Escala progresiva: 15% base + Polluelo (40%) + Aprendiz (25%) + Vigilante (13%) -> hasta 93%
-    val ahead = (15 + (pollueloRatio * 40f) + (aprendizRatio * 25f) + (vigilanteRatio * 13f))
+    // Escala progresiva: 15% base + Polluelo (38%) + Aprendiz (24%) + Vigilante (13%) + Centinela (8%) -> hasta 98%
+    val ahead = (15 + (pollueloRatio * 38f) + (aprendizRatio * 24f) + (vigilanteRatio * 13f) + (centinelaRatio * 8f))
         .toInt()
-        .coerceIn(15, 93)
+        .coerceIn(15, 98)
     val top = (100 - ahead).coerceAtLeast(1)
 
     val summary = when {
-        ahead >= 88 -> "Nivel élite: proteges tu dispositivo, red, contraseñas, 2FA y fuentes de instalación."
-        ahead >= 75 -> "Perteneces a la minoría que protege activamente su red, credenciales y permisos."
-        ahead >= 55 -> "Ya superas a la mayoría en higiene básica. Completa Aprendiz y Vigilante para entrar al Top 10%."
+        ahead >= 94 -> "Nivel Centinela: tu dispositivo cuenta con un hardening avanzado digno del Top 5% mundial."
+        ahead >= 86 -> "Nivel élite: proteges tu dispositivo, red, contraseñas, 2FA y fuentes de instalación."
+        ahead >= 72 -> "Perteneces a la minoría que protege activamente su red, credenciales y permisos."
+        ahead >= 52 -> "Ya superas a la mayoría en higiene básica. Completa Aprendiz y Vigilante para entrar al Top 10%."
         else -> "Cada verificación completada reduce tu exposición y te coloca por delante del promedio global."
     }
 

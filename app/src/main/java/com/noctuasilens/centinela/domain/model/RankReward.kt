@@ -8,7 +8,8 @@ enum class RewardKind {
     PASSWORD_GENERATOR,
     EMERGENCY_PROTOCOL,
     SHARE_RANK_CARD,
-    COMING_SOON_TOOL
+    EXIF_CLEANER,
+    APP_ICON_SWITCHER
 }
 
 data class RankReward(
@@ -123,14 +124,21 @@ fun rewardsForRank(rank: UserRank): List<RankReward> = when (rank) {
             title = "Arsenal: Limpiador de metadatos EXIF",
             description = "Elimina ubicación GPS y modelo de cámara antes de compartir fotos.",
             requiredRank = UserRank.CENTINELA,
-            kind = RewardKind.COMING_SOON_TOOL
+            kind = RewardKind.EXIF_CLEANER
         ),
         RankReward(
             id = "icon_switcher",
             title = "Selector de ícono y Modo Discreto",
-            description = "Cambia el ícono de Centinela en tu lanzador por el de tu rango.",
+            description = "Cambia el ícono de Centinela a Gold o camúflalo como 'Notas'.",
             requiredRank = UserRank.CENTINELA,
-            kind = RewardKind.COMING_SOON_TOOL
+            kind = RewardKind.APP_ICON_SWITCHER
+        ),
+        RankReward(
+            id = "wallpaper_centinela",
+            title = "Fondo de pantalla AMOLED · Centinela",
+            description = "Emblema acorazado de 4 plumas con marco neón cian.",
+            requiredRank = UserRank.CENTINELA,
+            kind = RewardKind.WALLPAPER
         )
     )
 

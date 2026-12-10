@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Password
@@ -58,7 +60,9 @@ import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.domain.model.calculateGlobalStanding
 import com.noctuasilens.centinela.domain.model.rewardsForRank
 import com.noctuasilens.centinela.ui.ranks.components.RankEmblem
+import com.noctuasilens.centinela.ui.rewards.AppIconSwitcherSheet
 import com.noctuasilens.centinela.ui.rewards.EmergencyProtocolSheet
+import com.noctuasilens.centinela.ui.rewards.ExifCleanerSheet
 import com.noctuasilens.centinela.ui.rewards.PasswordGeneratorSheet
 import com.noctuasilens.centinela.ui.rewards.RankCardPreviewSheet
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
@@ -86,6 +90,8 @@ fun RanksScreen(
 
     var showPasswordGenerator by remember { mutableStateOf(false) }
     var showEmergencyProtocol by remember { mutableStateOf(false) }
+    var showExifCleaner by remember { mutableStateOf(false) }
+    var showIconSwitcher by remember { mutableStateOf(false) }
     var rankCardPreviewTarget by remember { mutableStateOf<UserRank?>(null) }
 
     if (showPasswordGenerator) {
@@ -93,6 +99,12 @@ fun RanksScreen(
     }
     if (showEmergencyProtocol) {
         EmergencyProtocolSheet(onDismiss = { showEmergencyProtocol = false })
+    }
+    if (showExifCleaner) {
+        ExifCleanerSheet(onDismiss = { showExifCleaner = false })
+    }
+    if (showIconSwitcher) {
+        AppIconSwitcherSheet(onDismiss = { showIconSwitcher = false })
     }
     rankCardPreviewTarget?.let { targetRank ->
         RankCardPreviewSheet(
@@ -219,7 +231,7 @@ fun RanksScreen(
         items(UserRank.entries) { rank ->
             val isCompleted = rank.levelNumber < currentRank.levelNumber
             val isCurrent = rank == currentRank
-            val isAvailable = rank.levelNumber <= 3 && !isCurrent && !isCompleted
+            val isAvailable = rank.levelNumber <= 4 && !isCurrent && !isCompleted
             val isUnlocked = effectiveUnlockedLevel >= rank.levelNumber
             val isHighlighted = isCurrent || isCompleted
             val rewards = rewardsForRank(rank)
@@ -371,12 +383,11 @@ fun RanksScreen(
                                                 }
                                             }
                                         }
-                                        RewardKind.COMING_SOON_TOOL -> {
-                                            Toast.makeText(
-                                                context,
-                                                "Disponible en la próxima actualización de Centinela",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
+                                        RewardKind.EXIF_CLEANER -> {
+                                            showExifCleaner = true
+                                        }
+                                        RewardKind.APP_ICON_SWITCHER -> {
+                                            showIconSwitcher = true
                                         }
                                     }
                                 }
@@ -403,7 +414,8 @@ private fun RewardRow(
         RewardKind.PASSWORD_GENERATOR -> Icons.Outlined.Password
         RewardKind.EMERGENCY_PROTOCOL -> Icons.Outlined.Shield
         RewardKind.SHARE_RANK_CARD -> Icons.Outlined.Share
-        RewardKind.COMING_SOON_TOOL -> Icons.Outlined.Lock
+        RewardKind.EXIF_CLEANER -> Icons.Outlined.CleaningServices
+        RewardKind.APP_ICON_SWITCHER -> Icons.Outlined.AppShortcut
     }
 
     Row(
@@ -450,7 +462,7 @@ private fun RewardRow(
                 tint = colors.securityGreen,
                 modifier = Modifier.size(18.dp)
             )
-        } else if (isUnlocked && reward.kind != RewardKind.COMING_SOON_TOOL) {
+        } else if (isUnlocked) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = when (reward.kind) {

@@ -3,14 +3,17 @@ package com.noctuasilens.centinela.core.security
 import android.content.Context
 import com.noctuasilens.centinela.core.security.auditors.AdbAuditor
 import com.noctuasilens.centinela.core.security.auditors.AuthenticatorAppAuditor
+import com.noctuasilens.centinela.core.security.auditors.LockscreenPrivacyAuditor
 import com.noctuasilens.centinela.core.security.auditors.PasswordManagerAuditor
 import com.noctuasilens.centinela.core.security.auditors.PrivateDnsAuditor
 import com.noctuasilens.centinela.core.security.auditors.ScreenLockAuditor
 import com.noctuasilens.centinela.core.security.auditors.SecurityPatchAuditor
 import com.noctuasilens.centinela.core.security.auditors.SensitivePermissionsAuditor
 import com.noctuasilens.centinela.core.security.auditors.StorageEncryptionAuditor
+import com.noctuasilens.centinela.core.security.auditors.SystemIntegrityAuditor
 import com.noctuasilens.centinela.core.security.auditors.UnknownSourcesAuditor
 import com.noctuasilens.centinela.core.security.auditors.VpnTunnelAuditor
+import com.noctuasilens.centinela.core.security.auditors.WirelessSurfaceAuditor
 import com.noctuasilens.centinela.domain.model.AuditReport
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.SecurityCheck
@@ -38,7 +41,11 @@ class AuditEngine(
         // Nivel 3: Vigilante
         VpnTunnelAuditor(),
         AuthenticatorAppAuditor(),
-        UnknownSourcesAuditor()
+        UnknownSourcesAuditor(),
+        // Nivel 4: Centinela
+        SystemIntegrityAuditor(),
+        LockscreenPrivacyAuditor(),
+        WirelessSurfaceAuditor()
     )
 ) {
     /**
@@ -65,13 +72,17 @@ class AuditEngine(
         fun resolveRank(checks: List<SecurityCheck>): UserRank {
             val pollueloChecks = checks.filter { it.rank == UserRank.POLLUELO }
             val aprendizChecks = checks.filter { it.rank == UserRank.APRENDIZ }
+            val vigilanteChecks = checks.filter { it.rank == UserRank.VIGILANTE }
 
             val pollueloCompleted = pollueloChecks.isNotEmpty() &&
                 pollueloChecks.all { it.status == CheckStatus.SECURE }
             val aprendizCompleted = aprendizChecks.isNotEmpty() &&
                 aprendizChecks.all { it.status == CheckStatus.SECURE }
+            val vigilanteCompleted = vigilanteChecks.isNotEmpty() &&
+                vigilanteChecks.all { it.status == CheckStatus.SECURE }
 
             return when {
+                pollueloCompleted && aprendizCompleted && vigilanteCompleted -> UserRank.CENTINELA
                 pollueloCompleted && aprendizCompleted -> UserRank.VIGILANTE
                 pollueloCompleted -> UserRank.APRENDIZ
                 else -> UserRank.POLLUELO

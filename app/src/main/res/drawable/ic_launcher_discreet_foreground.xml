@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Ícono neutro de libreta de notas para Modo Discreto -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M34,26 L74,26 L74,82 L34,82 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#CBD5E1"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M42,40 L66,40 M42,50 L66,50 M42,60 L58,60" />
+</vector>

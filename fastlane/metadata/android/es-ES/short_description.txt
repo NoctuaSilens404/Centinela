@@ -1,0 +1,1 @@
+Auditoría de seguridad y privacidad 100% local (on-device) para Android.

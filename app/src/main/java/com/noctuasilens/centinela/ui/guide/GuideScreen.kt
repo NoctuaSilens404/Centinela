@@ -133,7 +133,7 @@ fun GuideScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Versión 0.2.0-beta · Auditoría local bajo licencia MIT.",
+                    text = "Versión 0.3.0-beta · Auditoría local bajo licencia MIT.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted
                 )

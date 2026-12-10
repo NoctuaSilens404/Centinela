@@ -1,0 +1,15 @@
+Centinela (by Noctua Security) es una aplicación nativa de seguridad digital y privacidad para Android diseñada bajo el principio "La sabiduría es tu mejor defensa".
+
+A diferencia de las listas manuales, Centinela utiliza APIs nativas del sistema operativo para verificar de forma real la configuración de tu dispositivo, educarte paso a paso y fomentar hábitos reales de higiene digital.
+
+Privacidad 100% On-Device:
+- Sin permiso de INTERNET en el manifiesto.
+- Cero telemetría, cero cuentas y cero servidores externos.
+- Código abierto bajo licencia MIT.
+
+Qué audita y ofrece:
+- Nivel 1 (Polluelo): Bloqueo de pantalla (con escala de seguridad y privacidad), cifrado FBE, depuración USB (ADB) y parches de seguridad.
+- Nivel 2 (Aprendiz): DNS Privado (DoT), auditoría inteligente de permisos anómalos y gestor de contraseñas.
+- Nivel 3 (Vigilante): Cifrado en tránsito (VPN), apps 2FA sin SMS y control de orígenes desconocidos.
+- Nivel 4 (Centinela): Integridad del SO (root/test-keys), privacidad en pantalla bloqueada y superficie inalámbrica (Bluetooth/NFC).
+- Arsenal offline y recompensas: Temas Pro (AMOLED, Terminal, Gold, Platino), generador de contraseñas con SecureRandom, limpiador de metadatos EXIF, modo discreto, tarjetas de rango y fondos AMOLED.

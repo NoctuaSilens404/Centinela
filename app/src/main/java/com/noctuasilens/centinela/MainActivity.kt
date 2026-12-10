@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import com.noctuasilens.centinela.data.preferences.AppPreferences
 import com.noctuasilens.centinela.ui.dashboard.DashboardViewModel
 import com.noctuasilens.centinela.ui.navigation.CentinelaShell
+import com.noctuasilens.centinela.ui.onboarding.OnboardingScreen
 import com.noctuasilens.centinela.ui.splash.SplashScreen
 import com.noctuasilens.centinela.ui.theme.CentinelaTheme
 
@@ -36,15 +37,21 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf(userSettings.showSplashOnLaunch)
                 }
 
+                val stage = when {
+                    showSplash -> 0
+                    !userSettings.hasCompletedOnboarding -> 1
+                    else -> 2
+                }
+
                 Crossfade(
-                    targetState = showSplash,
+                    targetState = stage,
                     animationSpec = tween(durationMillis = 300),
-                    label = "splashToMainCrossfade"
-                ) { isSplash ->
-                    if (isSplash) {
-                        SplashScreen(onTimeout = { showSplash = false })
-                    } else {
-                        CentinelaShell(
+                    label = "appStageCrossfade"
+                ) { currentStage ->
+                    when (currentStage) {
+                        0 -> SplashScreen(onTimeout = { showSplash = false })
+                        1 -> OnboardingScreen(onFinish = appPreferences::completeOnboarding)
+                        else -> CentinelaShell(
                             dashboardViewModel = dashboardViewModel,
                             settings = userSettings,
                             progress = userProgress,

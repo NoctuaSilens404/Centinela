@@ -24,7 +24,8 @@ enum class ThemeMode(
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val autoAuditOnResume: Boolean = true,
-    val showSplashOnLaunch: Boolean = true
+    val showSplashOnLaunch: Boolean = true,
+    val hasCompletedOnboarding: Boolean = false
 )
 
 data class UserProgress(
@@ -49,7 +50,8 @@ class AppPreferences(context: Context) {
         return UserSettings(
             themeMode = themeMode,
             autoAuditOnResume = prefs.getBoolean(KEY_AUTO_AUDIT_ON_RESUME, true),
-            showSplashOnLaunch = prefs.getBoolean(KEY_SHOW_SPLASH, true)
+            showSplashOnLaunch = prefs.getBoolean(KEY_SHOW_SPLASH, true),
+            hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
         )
     }
 
@@ -74,6 +76,11 @@ class AppPreferences(context: Context) {
     fun setShowSplashOnLaunch(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_SHOW_SPLASH, enabled).apply()
         _settings.value = _settings.value.copy(showSplashOnLaunch = enabled)
+    }
+
+    fun completeOnboarding() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+        _settings.value = _settings.value.copy(hasCompletedOnboarding = true)
     }
 
     fun recordAuditResult(rankLevel: Int, securityScore: Int, timestamp: Long) {
@@ -106,6 +113,7 @@ class AppPreferences(context: Context) {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_AUTO_AUDIT_ON_RESUME = "auto_audit_on_resume"
         const val KEY_SHOW_SPLASH = "show_splash"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_HIGHEST_RANK = "highest_rank_level"
         const val KEY_BEST_SCORE = "best_security_score"
         const val KEY_LAST_AUDIT = "last_audit_timestamp"

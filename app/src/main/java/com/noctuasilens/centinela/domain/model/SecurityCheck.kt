@@ -29,8 +29,25 @@ enum class CheckCategory {
     WIRELESS_SURFACE,
     ACCESSIBILITY_GUARD,
     SESSION_TIMEOUT,
-    DIGITAL_HABIT
+    DIGITAL_HABIT,
+    PRIVATE_BROWSER,
+    PRIVATE_KEYBOARD,
+    ENCRYPTED_STORAGE
 }
+
+/**
+ * Opción recomendada de aplicación con puntuación diferenciada según su nivel de privacidad y seguridad.
+ */
+data class RecommendedAppOption(
+    val name: String,
+    val packageNames: List<String>,
+    val points: Int,
+    val tierLabel: String,
+    val reason: String,
+    val storeUrl: String,
+    val storeLabel: String,
+    val isInstalled: Boolean = false
+)
 
 /**
  * Contenido educativo estructurado para que el usuario entienda el riesgo y cómo corregirlo.
@@ -68,6 +85,12 @@ data class SecurityCheck(
     val category: CheckCategory,
     val rank: UserRank = UserRank.POLLUELO,
     val pointsWeight: Int = 5,
+    val earnedPoints: Int? = null,
     val remedyAction: RemedyAction = RemedyAction.None,
-    val education: CheckEducation? = null
-)
+    val education: CheckEducation? = null,
+    val recommendedApps: List<RecommendedAppOption> = emptyList()
+) {
+    val resolvedEarnedPoints: Int
+        get() = (earnedPoints ?: if (status == CheckStatus.SECURE) pointsWeight else 0)
+            .coerceIn(0, pointsWeight.coerceAtLeast(1))
+}

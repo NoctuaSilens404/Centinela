@@ -635,8 +635,8 @@ private fun NextRankMotivatorCard(
     )
 
     val topPendingChecks: List<SecurityCheck> = report?.checks
-        ?.filter { it.status != CheckStatus.SECURE }
-        ?.sortedByDescending { it.pointsWeight }
+        ?.filter { it.resolvedEarnedPoints < it.pointsWeight }
+        ?.sortedByDescending { it.pointsWeight - it.resolvedEarnedPoints }
         ?.take(3)
         .orEmpty()
 
@@ -747,7 +747,7 @@ private fun NextRankMotivatorCard(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "+${pendingCheck.pointsWeight} pts",
+                            text = "+${(pendingCheck.pointsWeight - pendingCheck.resolvedEarnedPoints).coerceAtLeast(1)} pts",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontFeatureSettings = "tnum"

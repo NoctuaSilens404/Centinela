@@ -8,16 +8,47 @@ import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckEducation
 import com.noctuasilens.centinela.domain.model.CheckStatus
+import com.noctuasilens.centinela.domain.model.RecommendedAppOption
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.domain.model.UserRank
 
 /**
  * Diagnóstico (Nivel Vigilante): Cifrado en Tránsito (Túnel VPN)
- * Componente SDK: ConnectivityManager / NetworkCapabilities.TRANSPORT_VPN
+ * Componente SDK: ConnectivityManager / NetworkCapabilities.TRANSPORT_VPN + PackageManager
  */
 class VpnTunnelAuditor : SecurityAuditor {
     override val checkId: String = "vpn_tunnel"
+
+    private val baseOptions = listOf(
+        RecommendedAppOption(
+            name = "Mullvad VPN",
+            packageNames = listOf("net.mullvad.mullvadvpn"),
+            points = 6,
+            tierLabel = "Recomendada Noctua · +6 pts",
+            reason = "Sin correo ni registro de datos personales (cuenta numérica anónima), código abierto y auditorías externas constantes.",
+            storeUrl = "https://play.google.com/store/apps/details?id=net.mullvad.mullvadvpn",
+            storeLabel = "Play Store"
+        ),
+        RecommendedAppOption(
+            name = "Proton VPN",
+            packageNames = listOf("ch.protonvpn.android"),
+            points = 5,
+            tierLabel = "Muy recomendada · +5 pts",
+            reason = "Política estricta no-logs auditada, código abierto y plan gratuito real sin venta de datos ni anuncios.",
+            storeUrl = "https://play.google.com/store/apps/details?id=ch.protonvpn.android",
+            storeLabel = "Play Store"
+        ),
+        RecommendedAppOption(
+            name = "IVPN",
+            packageNames = listOf("net.ivpn.client"),
+            points = 5,
+            tierLabel = "Buena opción · +5 pts",
+            reason = "Transparencia radical, sin rastreadores en la app, auditorías anuales públicas y soporte WireGuard.",
+            storeUrl = "https://play.google.com/store/apps/details?id=net.ivpn.client",
+            storeLabel = "Play Store"
+        )
+    )
 
     private val education = CheckEducation(
         whyItMatters = "En redes Wi-Fi públicas (cafeterías, aeropuertos, hoteles) o redes compartidas, un atacante en la misma red puede interceptar metadatos, rastrear tu tráfico o ejecutar ataques de intermediario (MitM). Un túnel VPN cifra toda tu conexión antes de salir del teléfono.",
@@ -35,6 +66,10 @@ class VpnTunnelAuditor : SecurityAuditor {
     )
 
     override suspend fun audit(context: Context): SecurityCheck {
+        val evaluated = InstalledAppScanner.evaluateOptions(context, baseOptions)
+        val bestInstalled = evaluated.filter { it.isInstalled }.maxByOrNull { it.points }
+        val maxPts = 6
+
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val activeNetwork = cm?.activeNetwork
         val capabilities = activeNetwork?.let { cm.getNetworkCapabilities(it) }
@@ -48,11 +83,14 @@ class VpnTunnelAuditor : SecurityAuditor {
                 technicalDetails = "No hay una red activa en este momento. Conéctate a Wi-Fi o datos móviles para verificar si existe un túnel VPN activo.",
                 category = CheckCategory.NETWORK_TUNNEL,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = maxPts,
+                earnedPoints = 0,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_VPN_SETTINGS,
                     label = "Ajustes de VPN"
                 ),
-                education = education
+                education = education,
+                recommendedApps = evaluated
             )
         }
 
@@ -60,37 +98,53 @@ class VpnTunnelAuditor : SecurityAuditor {
         val isOnWifi = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
 
         return if (hasVpn) {
+            val earned = bestInstalled?.points ?: 4
+            val appNote = bestInstalled?.let { " con ${it.name}" } ?: ""
             SecurityCheck(
                 id = checkId,
                 title = "Cifrado en Tránsito (VPN)",
-                shortDescription = "Túnel VPN cifrado activo.",
+                shortDescription = "Túnel VPN cifrado activo$appNote (+$earned/$maxPts pts).",
                 status = CheckStatus.SECURE,
-                technicalDetails = "El tráfico de red del dispositivo está saliendo a través de una interfaz VPN activa, protegiendo tu conexión frente a redes no confiables.",
+                technicalDetails = "El tráfico de red sale a través de un túnel VPN activo$appNote (+$earned/$maxPts pts), protegiendo tu conexión frente a redes no confiables.",
                 category = CheckCategory.NETWORK_TUNNEL,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = maxPts,
+                earnedPoints = earned,
                 remedyAction = RemedyAction.None,
-                education = education
+                education = education,
+                recommendedApps = evaluated
             )
         } else {
-            val contextNote = if (isOnWifi) {
-                "Estás conectado por Wi-Fi sin túnel VPN activo. En redes ajenas o públicas esto expone tu tráfico local."
-            } else {
-                "No se detectó un túnel VPN activo en tu conexión actual. Configurar una VPN confiable refuerza tu privacidad en tránsito."
+            val partial = if (bestInstalled != null) 2 else 0
+            val contextNote = when {
+                bestInstalled != null ->
+                    "Tienes instalada ${bestInstalled.name} (+$partial/$maxPts pts por preparación), pero el túnel VPN está apagado en este momento. Enciéndelo en Ajustes para alcanzar +${bestInstalled.points} pts."
+                isOnWifi ->
+                    "Estás conectado por Wi-Fi sin túnel VPN activo. En redes ajenas o públicas esto expone tu tráfico local."
+                else ->
+                    "No se detectó un túnel VPN activo ni una VPN auditada instalada. Configurar Mullvad (+6 pts), Proton VPN (+5 pts) o IVPN (+5 pts) blinda tu tráfico."
             }
             SecurityCheck(
                 id = checkId,
                 title = "Cifrado en Tránsito (VPN)",
-                shortDescription = "Sin túnel VPN activo.",
+                shortDescription = if (bestInstalled != null) {
+                    "${bestInstalled.name} instalada pero apagada (+$partial/$maxPts pts)."
+                } else {
+                    "Sin túnel VPN activo (0/$maxPts pts)."
+                },
                 status = CheckStatus.WARNING,
                 technicalDetails = contextNote,
                 category = CheckCategory.NETWORK_TUNNEL,
                 rank = UserRank.VIGILANTE,
+                pointsWeight = maxPts,
+                earnedPoints = partial,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_VPN_SETTINGS,
                     label = "Ajustes de VPN",
                     fallbackActions = listOf(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
                 ),
-                education = education
+                education = education,
+                recommendedApps = evaluated
             )
         }
     }

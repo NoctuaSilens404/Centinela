@@ -60,8 +60,8 @@ private enum class AuditSectionGroup(
         icon = Icons.Outlined.PhonelinkLock
     ),
     ACCOUNTS_AND_AUTH(
-        title = "Cuentas y Autenticación",
-        subtitle = "Protección de contraseñas y segundo factor antirrobo.",
+        title = "Cuentas, Claves y Respaldo",
+        subtitle = "Gestores de contraseñas, segundo factor 2FA y nube cifrada.",
         icon = Icons.Outlined.Key
     ),
     NETWORK_AND_CONNECTIONS(
@@ -88,15 +88,18 @@ private fun sectionForCategory(category: CheckCategory): AuditSectionGroup = whe
     CheckCategory.SESSION_TIMEOUT -> AuditSectionGroup.DEVICE_AND_SCREEN
 
     CheckCategory.IDENTITY_CREDENTIALS,
-    CheckCategory.TWO_FACTOR_AUTH -> AuditSectionGroup.ACCOUNTS_AND_AUTH
+    CheckCategory.TWO_FACTOR_AUTH,
+    CheckCategory.ENCRYPTED_STORAGE -> AuditSectionGroup.ACCOUNTS_AND_AUTH
 
     CheckCategory.NETWORK_PRIVACY,
     CheckCategory.NETWORK_TUNNEL,
-    CheckCategory.WIRELESS_SURFACE -> AuditSectionGroup.NETWORK_AND_CONNECTIONS
+    CheckCategory.WIRELESS_SURFACE,
+    CheckCategory.PRIVATE_BROWSER -> AuditSectionGroup.NETWORK_AND_CONNECTIONS
 
     CheckCategory.APP_PERMISSIONS,
     CheckCategory.APP_INSTALLATION,
-    CheckCategory.ACCESSIBILITY_GUARD -> AuditSectionGroup.APPS_AND_PERMISSIONS
+    CheckCategory.ACCESSIBILITY_GUARD,
+    CheckCategory.PRIVATE_KEYBOARD -> AuditSectionGroup.APPS_AND_PERMISSIONS
 
     CheckCategory.DEVELOPMENT_INTERFACE,
     CheckCategory.SYSTEM_INTEGRITY,
@@ -201,9 +204,7 @@ fun DashboardScreen(
                     }
 
                     groupedBySection.forEach { (section, checks) ->
-                        val earnedSectionPts = checks
-                            .filter { it.status == CheckStatus.SECURE }
-                            .sumOf { it.pointsWeight }
+                        val earnedSectionPts = checks.sumOf { it.resolvedEarnedPoints }
                         val maxSectionPts = checks.sumOf { it.pointsWeight }
                         val allPassed = earnedSectionPts == maxSectionPts
 

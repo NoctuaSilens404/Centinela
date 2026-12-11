@@ -21,11 +21,14 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AppBlocking
 import androidx.compose.material.icons.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.EnhancedEncryption
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LockClock
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Password
@@ -70,6 +73,9 @@ fun iconForCheck(check: SecurityCheck): ImageVector = when (check.id) {
     "wireless_surface" -> Icons.Outlined.BluetoothSearching
     "accessibility_guard" -> Icons.Outlined.AccessibilityNew
     "audit_habit" -> Icons.Outlined.EventRepeat
+    "private_browser" -> Icons.Outlined.Language
+    "private_keyboard" -> Icons.Outlined.Keyboard
+    "encrypted_storage" -> Icons.Outlined.CloudDone
     else -> when (check.category) {
         CheckCategory.PHYSICAL_DEVICE, CheckCategory.SESSION_TIMEOUT -> Icons.Outlined.PhonelinkLock
         CheckCategory.STORAGE_ENCRYPTION -> Icons.Outlined.EnhancedEncryption
@@ -146,8 +152,13 @@ fun SecurityCheckCard(
                             .background(statusColor.copy(alpha = 0.12f))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
+                        val ptsLabel = if (check.earnedPoints != null) {
+                            "$statusText · ${check.resolvedEarnedPoints}/${check.pointsWeight} pts"
+                        } else {
+                            "$statusText · ${check.pointsWeight} pts"
+                        }
                         Text(
-                            text = "$statusText · ${check.pointsWeight} pts",
+                            text = ptsLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = statusColor
                         )

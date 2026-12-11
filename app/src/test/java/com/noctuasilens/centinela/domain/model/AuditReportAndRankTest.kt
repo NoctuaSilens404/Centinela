@@ -115,6 +115,26 @@ class AuditReportAndRankTest {
     }
 
     @Test
+    fun `tiered app scoring uses partial earnedPoints accurately`() {
+        val braveCheck = SecurityCheck(
+            id = "private_browser",
+            title = "Navegador Web Privado",
+            shortDescription = "Brave (+3 pts)",
+            status = CheckStatus.SECURE,
+            technicalDetails = "Brave activo",
+            category = CheckCategory.PRIVATE_BROWSER,
+            rank = UserRank.APRENDIZ,
+            pointsWeight = 5,
+            earnedPoints = 3
+        )
+        val firefoxCheck = braveCheck.copy(earnedPoints = 5)
+
+        assertEquals(3, braveCheck.resolvedEarnedPoints)
+        assertEquals(60, AuditEngine.calculateWeightedScore(listOf(braveCheck)))
+        assertEquals(100, AuditEngine.calculateWeightedScore(listOf(firefoxCheck)))
+    }
+
+    @Test
     fun `user rank fromLevel falls back to polluelo for unknown levels`() {
         assertEquals(UserRank.POLLUELO, UserRank.fromLevel(1))
         assertEquals(UserRank.GRAN_BUHO, UserRank.fromLevel(5))

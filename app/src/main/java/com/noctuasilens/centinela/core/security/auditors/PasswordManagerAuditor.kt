@@ -8,16 +8,47 @@ import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckEducation
 import com.noctuasilens.centinela.domain.model.CheckStatus
+import com.noctuasilens.centinela.domain.model.RecommendedAppOption
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.domain.model.UserRank
 
 /**
- * Diagnóstico (Nivel Aprendiz): Gestor de Contraseñas / Autocompletado
- * Componente SDK: AutofillManager + Settings.Secure ("autofill_service")
+ * Diagnóstico (Nivel Aprendiz): Gestor y Generador de Contraseñas / Autocompletado
+ * Componente SDK: AutofillManager + Settings.Secure ("autofill_service") + PackageManager
  */
 class PasswordManagerAuditor : SecurityAuditor {
     override val checkId: String = "password_manager"
+
+    private val baseOptions = listOf(
+        RecommendedAppOption(
+            name = "KeePassDX (Bóveda Local)",
+            packageNames = listOf("com.kunzisoft.keepass.free", "com.kunzisoft.keepass.libre"),
+            points = 9,
+            tierLabel = "Recomendada Noctua · +9 pts",
+            reason = "Bóveda 100% local offline sin servidores externos: código abierto, formato .kdbx auditado y generador criptográfico integrado.",
+            storeUrl = "https://f-droid.org/packages/com.kunzisoft.keepass.free/",
+            storeLabel = "F-Droid"
+        ),
+        RecommendedAppOption(
+            name = "Bitwarden",
+            packageNames = listOf("com.x8bit.bitwarden"),
+            points = 8,
+            tierLabel = "Muy recomendada · +8 pts",
+            reason = "Gestor de código abierto auditado con cifrado Zero-Knowledge, generador de contraseñas y sincronización cifrada.",
+            storeUrl = "https://play.google.com/store/apps/details?id=com.x8bit.bitwarden",
+            storeLabel = "Play Store"
+        ),
+        RecommendedAppOption(
+            name = "Proton Pass",
+            packageNames = listOf("proton.android.pass"),
+            points = 7,
+            tierLabel = "Buena opción · +7 pts",
+            reason = "Bóveda cifrada de extremo a extremo de código abierto, con generador de claves y alias de correo para ocultar tu email real.",
+            storeUrl = "https://play.google.com/store/apps/details?id=proton.android.pass",
+            storeLabel = "Play Store"
+        )
+    )
 
     private val education = CheckEducation(
         whyItMatters = "Reutilizar la misma contraseña en distintos servicios es la causa principal de robo de cuentas cuando ocurre una filtración de datos. Un gestor te permite usar claves únicas y largas en cada sitio sin tener que memorizarlas.",
@@ -36,6 +67,7 @@ class PasswordManagerAuditor : SecurityAuditor {
     )
 
     override suspend fun audit(context: Context): SecurityCheck {
+        val evaluated = InstalledAppScanner.evaluateOptions(context, baseOptions)
         val autofillManager = context.getSystemService(AutofillManager::class.java)
         val configuredComponentRaw = try {
             Settings.Secure.getString(context.contentResolver, "autofill_service")
@@ -49,9 +81,17 @@ class PasswordManagerAuditor : SecurityAuditor {
             false
         }
 
+        val configuredPackage = configuredComponentRaw?.let {
+            ComponentName.unflattenFromString(it)?.packageName
+        }
+        val activeRecommended = evaluated.firstOrNull { opt ->
+            configuredPackage != null && opt.packageNames.contains(configuredPackage)
+        }
+        val bestInstalled = evaluated.filter { it.isInstalled }.maxByOrNull { it.points }
         val hasConfiguredService = hasEnabledViaApi || !configuredComponentRaw.isNullOrBlank()
+        val maxPts = 9
 
-        if (autofillManager == null && !hasConfiguredService) {
+        if (autofillManager == null && !hasConfiguredService && bestInstalled == null) {
             return SecurityCheck(
                 id = checkId,
                 title = "Gestor de Contraseñas",
@@ -60,58 +100,107 @@ class PasswordManagerAuditor : SecurityAuditor {
                 technicalDetails = "El dispositivo no reportó soporte para la API nativa de AutofillManager.",
                 category = CheckCategory.IDENTITY_CREDENTIALS,
                 rank = UserRank.APRENDIZ,
-                pointsWeight = 9,
+                pointsWeight = maxPts,
+                earnedPoints = 0,
                 remedyAction = RemedyAction.None,
-                education = education
+                education = education,
+                recommendedApps = evaluated
             )
         }
 
-        return if (hasConfiguredService) {
-            val serviceLabel = resolveAutofillAppName(context, configuredComponentRaw)
-            val description = if (serviceLabel != null) {
-                "Autocompletado activo ($serviceLabel)."
-            } else {
-                "Servicio de autocompletado de credenciales activo."
+        return when {
+            activeRecommended != null -> {
+                SecurityCheck(
+                    id = checkId,
+                    title = "Gestor de Contraseñas",
+                    shortDescription = "Autocompletado activo (${activeRecommended.name} · +${activeRecommended.points} pts).",
+                    status = CheckStatus.SECURE,
+                    technicalDetails = "El sistema tiene configurado '${activeRecommended.name}' como gestor y generador en Autocompletado (+${activeRecommended.points}/$maxPts pts).",
+                    category = CheckCategory.IDENTITY_CREDENTIALS,
+                    rank = UserRank.APRENDIZ,
+                    pointsWeight = maxPts,
+                    earnedPoints = activeRecommended.points,
+                    remedyAction = RemedyAction.None,
+                    education = education,
+                    recommendedApps = evaluated
+                )
             }
-            val details = if (serviceLabel != null) {
-                "El sistema tiene configurado '$serviceLabel' como servicio de autocompletado para gestionar credenciales de forma segura."
-            } else {
-                "El sistema cuenta con un servicio de autocompletado configurado para gestionar contraseñas de forma segura."
-            }
+            hasConfiguredService -> {
+                val serviceLabel = resolveAutofillAppName(context, configuredComponentRaw)
+                val earned = if (bestInstalled != null) bestInstalled.points else 5
+                val description = if (serviceLabel != null) {
+                    "Autocompletado activo ($serviceLabel · +$earned pts)."
+                } else {
+                    "Servicio de autocompletado activo (+$earned pts)."
+                }
+                val details = "Tienes activo '$serviceLabel' como autocompletado (+$earned/$maxPts pts). Migrar a KeePassDX (+9 pts), Bitwarden (+8 pts) o Proton Pass (+7 pts) te da cifrado Zero-Knowledge auditable."
 
-            SecurityCheck(
-                id = checkId,
-                title = "Gestor de Contraseñas",
-                shortDescription = description,
-                status = CheckStatus.SECURE,
-                technicalDetails = details,
-                category = CheckCategory.IDENTITY_CREDENTIALS,
-                rank = UserRank.APRENDIZ,
-                pointsWeight = 9,
-                remedyAction = RemedyAction.None,
-                education = education
-            )
-        } else {
-            SecurityCheck(
-                id = checkId,
-                title = "Gestor de Contraseñas",
-                shortDescription = "Sin gestor de contraseñas configurado en Autocompletado.",
-                status = CheckStatus.WARNING,
-                technicalDetails = "No hay un servicio de autocompletado activo en Android. Configurar una bóveda cifrada evita la reutilización de claves.",
-                category = CheckCategory.IDENTITY_CREDENTIALS,
-                rank = UserRank.APRENDIZ,
-                pointsWeight = 9,
-                remedyAction = RemedyAction.OpenSettings(
-                    intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
-                    label = "Configurar Autocompletado",
-                    fallbackActions = listOf(
-                        Settings.ACTION_PRIVACY_SETTINGS,
-                        Settings.ACTION_INPUT_METHOD_SETTINGS
+                SecurityCheck(
+                    id = checkId,
+                    title = "Gestor de Contraseñas",
+                    shortDescription = description,
+                    status = if (bestInstalled != null) CheckStatus.SECURE else CheckStatus.WARNING,
+                    technicalDetails = details,
+                    category = CheckCategory.IDENTITY_CREDENTIALS,
+                    rank = UserRank.APRENDIZ,
+                    pointsWeight = maxPts,
+                    earnedPoints = earned,
+                    remedyAction = RemedyAction.OpenSettings(
+                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        label = "Cambiar Autocompletado",
+                        fallbackActions = listOf(Settings.ACTION_PRIVACY_SETTINGS),
+                        dataUri = "package:${context.packageName}"
                     ),
-                    dataUri = "package:${context.packageName}"
-                ),
-                education = education
-            )
+                    education = education,
+                    recommendedApps = evaluated
+                )
+            }
+            bestInstalled != null -> {
+                val partial = (bestInstalled.points - 3).coerceAtLeast(3)
+                SecurityCheck(
+                    id = checkId,
+                    title = "Gestor de Contraseñas",
+                    shortDescription = "${bestInstalled.name} instalado, falta activar Autocompletado (+$partial pts).",
+                    status = CheckStatus.WARNING,
+                    technicalDetails = "Tienes instalado ${bestInstalled.name}, pero no está seleccionado en el Autocompletado del sistema. Actívalo para obtener +${bestInstalled.points}/$maxPts pts.",
+                    category = CheckCategory.IDENTITY_CREDENTIALS,
+                    rank = UserRank.APRENDIZ,
+                    pointsWeight = maxPts,
+                    earnedPoints = partial,
+                    remedyAction = RemedyAction.OpenSettings(
+                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        label = "Activar Autocompletado",
+                        fallbackActions = listOf(Settings.ACTION_PRIVACY_SETTINGS),
+                        dataUri = "package:${context.packageName}"
+                    ),
+                    education = education,
+                    recommendedApps = evaluated
+                )
+            }
+            else -> {
+                SecurityCheck(
+                    id = checkId,
+                    title = "Gestor de Contraseñas",
+                    shortDescription = "Sin gestor de contraseñas configurado (0/$maxPts pts).",
+                    status = CheckStatus.WARNING,
+                    technicalDetails = "No hay un servicio de autocompletado activo en Android. Configura KeePassDX (+9 pts), Bitwarden (+8 pts) o Proton Pass (+7 pts).",
+                    category = CheckCategory.IDENTITY_CREDENTIALS,
+                    rank = UserRank.APRENDIZ,
+                    pointsWeight = maxPts,
+                    earnedPoints = 0,
+                    remedyAction = RemedyAction.OpenSettings(
+                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        label = "Configurar Autocompletado",
+                        fallbackActions = listOf(
+                            Settings.ACTION_PRIVACY_SETTINGS,
+                            Settings.ACTION_INPUT_METHOD_SETTINGS
+                        ),
+                        dataUri = "package:${context.packageName}"
+                    ),
+                    education = education,
+                    recommendedApps = evaluated
+                )
+            }
         }
     }
 

@@ -24,9 +24,7 @@ data class AuditReport(
         get() = checks.sumOf { it.pointsWeight.coerceAtLeast(1) }
 
     val earnedPoints: Int
-        get() = checks
-            .filter { it.status == CheckStatus.SECURE }
-            .sumOf { it.pointsWeight.coerceAtLeast(1) }
+        get() = checks.sumOf { it.resolvedEarnedPoints }
 
     /**
      * Puntuación global ponderada (0 a 100) según la criticidad de cada control superado.

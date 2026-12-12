@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
@@ -77,25 +79,7 @@ private data class SecurityMyth(
     val reality: String
 )
 
-private val threatPlaybooks = listOf(
-    ThreatPlaybook(
-        title = "Phishing e Ingeniería Social con IA",
-        summary = "Cómo detectar mensajes urgentes, enlaces falsos y voces clonadas.",
-        tactics = listOf(
-            "Desconfía de cualquier mensaje con sentido de urgencia extrema ('Tu cuenta será suspendida hoy', 'Paquete retenido').",
-            "Nunca inicies sesión desde enlaces recibidos por SMS o correo; abre siempre la app oficial o escribe el dominio tú mismo.",
-            "Establece una palabra clave familiar para validar llamadas de emergencia ante posibles clonaciones de voz por IA."
-        )
-    ),
-    ThreatPlaybook(
-        title = "Blindaje contra SIM Swapping",
-        summary = "Evita que clonen tu número telefónico para vaciar tus cuentas.",
-        tactics = listOf(
-            "Activa un PIN de tarjeta SIM en Ajustes → Seguridad → Bloqueo de tarjeta SIM (distinto de 1234 o 0000) para que nadie pueda usar tu chip en otro teléfono.",
-            "Migra tus cuentas bancarias, correos y redes sociales de códigos SMS a una app autenticadora TOTP o llaves Passkey.",
-            "Solicita a tu operadora móvil un bloqueo adicional contra portabilidad no autorizada."
-        )
-    ),
+private val emergencyPlaybooks = listOf(
     ThreatPlaybook(
         title = "Regla 3-2-1 de Respaldos Cifrados",
         summary = "Protege tus fotos, documentos y bóvedas frente a robo o daño total.",
@@ -208,6 +192,16 @@ fun GuideScreen(
 ) {
     val colors = CentinelaThemeTokens.colors
     val uriHandler = LocalUriHandler.current
+    var selectedSeverity by remember { mutableStateOf<ThreatSeverity?>(null) }
+    var activeVideoThreat by remember { mutableStateOf<ThreatGuideItem?>(null) }
+
+    val filteredThreats = remember(selectedSeverity) {
+        if (selectedSeverity == null) {
+            ThreatGuideCatalog.threats
+        } else {
+            ThreatGuideCatalog.threats.filter { it.severity == selectedSeverity }
+        }
+    }
 
     LazyColumn(
         modifier = modifier
@@ -224,22 +218,80 @@ fun GuideScreen(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Manual táctico offline, herramientas recomendadas y glosario esencial de ciberseguridad.",
+                text = "13 videoguías offline contra amenazas reales, protocolos de emergencia y glosario de ciberseguridad.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
         }
 
-        // 1. Guías tácticas contra amenazas reales
+        // 1. Guía de Amenazas Reales con 13 videos integrados 100% offline
         item {
             GuideSectionHeader(
                 icon = Icons.Outlined.Shield,
-                title = "Guías contra Amenazas Reales",
-                subtitle = "Toca cada guía para desplegar medidas prácticas."
+                title = "Guía de Amenazas Reales",
+                subtitle = "13 videos integrados 100% offline con ejemplos claros, riesgos y protección."
             )
         }
 
-        items(threatPlaybooks, key = { it.title }) { playbook ->
+        item {
+            val allCount = ThreatGuideCatalog.threats.size
+            val critCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.CRITICA }
+            val highCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.ALTA }
+            val medCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.MEDIA }
+            val filterOptions = listOf(
+                null to "Todas ($allCount)",
+                ThreatSeverity.CRITICA to "Crítico ($critCount)",
+                ThreatSeverity.ALTA to "Alto ($highCount)",
+                ThreatSeverity.MEDIA to "Medio ($medCount)"
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(filterOptions, key = { it.second }) { (severity, label) ->
+                    val isSelected = selectedSeverity == severity
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isSelected) colors.accent else colors.surfaceCard)
+                            .border(
+                                1.dp,
+                                if (isSelected) colors.accent else colors.surfaceBorder,
+                                RoundedCornerShape(10.dp)
+                            )
+                            .clickable { selectedSeverity = severity }
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            ),
+                            color = if (isSelected) colors.onAccent else colors.textSecondary
+                        )
+                    }
+                }
+            }
+        }
+
+        items(filteredThreats, key = { it.id }) { threat ->
+            ThreatVideoGuideCard(
+                threat = threat,
+                onPlayVideo = { activeVideoThreat = threat }
+            )
+        }
+
+        // 1b. Protocolos de Emergencia y Respaldos
+        item {
+            Spacer(modifier = Modifier.height(6.dp))
+            GuideSectionHeader(
+                icon = Icons.Outlined.Book,
+                title = "Protocolos de Emergencia",
+                subtitle = "Guías rápidas ante robo, viajes y respaldos cifrados."
+            )
+        }
+
+        items(emergencyPlaybooks, key = { it.title }) { playbook ->
             ExpandablePlaybookCard(playbook = playbook)
         }
 
@@ -458,6 +510,121 @@ fun GuideScreen(
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
+            }
+        }
+    }
+
+    activeVideoThreat?.let { threat ->
+        ThreatVideoPlayerSheet(
+            threat = threat,
+            onDismiss = { activeVideoThreat = null }
+        )
+    }
+}
+
+@Composable
+private fun ThreatVideoGuideCard(
+    threat: ThreatGuideItem,
+    onPlayVideo: () -> Unit
+) {
+    val colors = CentinelaThemeTokens.colors
+    val severityColor = when (threat.severity) {
+        ThreatSeverity.CRITICA -> colors.securityRed
+        ThreatSeverity.ALTA -> colors.securityAmber
+        ThreatSeverity.MEDIA -> colors.accent
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.surfaceCard)
+            .border(1.dp, colors.surfaceBorder, RoundedCornerShape(14.dp))
+            .clickable { onPlayVideo() }
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ThreatEmblem(
+                threatId = threat.id,
+                accentColor = threat.accentColor,
+                size = 50.dp
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = threat.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colors.textPrimary,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(severityColor.copy(alpha = 0.16f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = threat.severity.label.uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp
+                            ),
+                            color = severityColor
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = threat.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary
+                )
+            }
+        }
+
+        Text(
+            text = threat.whatIs,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textMuted
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Video offline · 0:26 + voz opcional",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textMuted
+            )
+            Button(
+                onClick = onPlayVideo,
+                shape = RoundedCornerShape(9.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.accent,
+                    contentColor = colors.onAccent
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.PlayCircleOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Ver video",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                )
             }
         }
     }

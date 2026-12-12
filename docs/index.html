@@ -77,7 +77,7 @@
 
           <div class="metrics">
             <div class="metric-card">
-              <div class="metric-value">16</div>
+              <div class="metric-value">19</div>
               <div class="metric-label">Auditorías nativas activas</div>
             </div>
             <div class="metric-card">
@@ -202,8 +202,9 @@
         <div class="section-kicker">Estado actual del repositorio (v0.3.0-beta)</div>
         <h2 class="section-title">Todo lo que ya incluye Centinela hoy</h2>
         <p class="section-desc">
-          Centinela cuenta con <strong>16 verificaciones nativas concurrentes</strong> organizadas por
-          <strong>5 áreas de seguridad con íconos identificables</strong>, puntuación ponderada por impacto real de riesgo,
+          Centinela cuenta con <strong>19 verificaciones nativas concurrentes</strong> organizadas por
+          <strong>5 áreas de seguridad con íconos y filtros rápidos</strong>, puntuación ponderada por impacto real de riesgo,
+          <strong>puntuación escalonada en 6 categorías de apps privadas</strong> (3+ alternativas verificadas cada una),
           <strong>5 rangos completos</strong> hasta el Top 1% mundial y un centro offline de <strong>Sabiduría Digital</strong>.
         </p>
 
@@ -221,32 +222,34 @@
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 2 · 2 Controles</span>
-            <h3>Cuentas y Autenticación</h3>
-            <p>Resguardo de credenciales maestras y segundo factor antirrobo.</p>
+            <span class="pill pill-green">Área 2 · 3 Controles</span>
+            <h3>Cuentas, Claves y Respaldo</h3>
+            <p>Resguardo de credenciales maestras, segundo factor antirrobo y nube cifrada.</p>
             <ul class="clean-list">
-              <li>Detección de gestor de contraseñas y servicio de autocompletado (ej. Bitwarden, KeePassDX)</li>
-              <li>Detección de apps autenticadoras 2FA (TOTP) para sustituir códigos SMS vulnerables</li>
-              <li>Advertencia sobre riesgos de contraseñas guardadas sin respaldo maestro en navegadores</li>
+              <li>Gestor de contraseñas escalonado: KeePassDX (+9), Bitwarden (+8) o Proton Pass (+7)</li>
+              <li>Autenticador 2FA sin SMS: Aegis (+9), Ente Auth (+8) o 2FAS (+7)</li>
+              <li>Nube cifrada / Respaldo local: Cryptomator / Syncthing (+5), Proton Drive (+4) o Nextcloud (+3)</li>
             </ul>
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 3 · 3 Controles</span>
+            <span class="pill pill-green">Área 3 · 4 Controles</span>
             <h3>Red y Conexiones</h3>
-            <p>Cifrado de tráfico, resolución DNS privada y superficie inalámbrica.</p>
+            <p>Navegación privada, cifrado de tráfico, DNS privado y superficie inalámbrica.</p>
             <ul class="clean-list">
+              <li>Navegador web privado: Firefox/Mull + uBlock (+5), Brave (+3) o DuckDuckGo (+3)</li>
               <li>DNS Privado cifrado (DNS-over-TLS / DoT)</li>
-              <li>Verificación de túnel VPN cifrado activo en el dispositivo</li>
+              <li>Túnel VPN auditado: Mullvad (+6), Proton VPN (+5) o IVPN (+5)</li>
               <li>Control de exposición simultánea inalámbrica (Bluetooth y NFC)</li>
             </ul>
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 4 · 3 Controles</span>
+            <span class="pill pill-green">Área 4 · 4 Controles</span>
             <h3>Aplicaciones y Permisos</h3>
-            <p>Prevención de apps abusivas, troyanos APK y stalkerware.</p>
+            <p>Teclado offline, permisos abusivos, troyanos APK y anti-stalkerware.</p>
             <ul class="clean-list">
+              <li>Teclado privado offline: HeliBoard (+5), FUTO Keyboard (+5) o AnySoftKeyboard (+3)</li>
               <li>Auditoría inteligente de permisos anómalos según la categoría de cada app</li>
               <li>Detección de apps con permiso para instalar paquetes externos (APKs)</li>
               <li>Supervisión de Servicios de Accesibilidad contra espionaje de pantalla</li>
@@ -323,9 +326,9 @@
 
           <article class="card">
             <span class="pill pill-cyan">Mediano plazo</span>
-            <h3>Puntuación de Apps y F-Droid</h3>
+            <h3>Más categorías de Apps y F-Droid</h3>
             <ul class="clean-list">
-              <li><strong>Evaluación granular de apps:</strong> puntuación escalonada según privacidad para navegador, buscador, teclado, correo, nube y calendario con enlaces verificados.</li>
+              <li><strong>Ampliación de puntuación granular:</strong> añadir correo cifrado, calendario y buscador privado (sumándose a las 6 categorías ya activas).</li>
               <li>Publicación oficial en <strong>F-Droid</strong> (metadatos Fastlane y builds reproducibles ya preparados) y <strong>Google Play</strong>.</li>
               <li>Lanzamiento de la versión estable <strong>v1.0</strong> auditada por la comunidad.</li>
             </ul>

@@ -1,8 +1,11 @@
 package com.noctuasilens.centinela.domain.model
 
+import androidx.compose.runtime.Immutable
+
 /**
  * Reporte global de la auditoría de seguridad con puntuación ponderada por riesgo e impacto.
  */
+@Immutable
 data class AuditReport(
     val rank: UserRank,
     val checks: List<SecurityCheck>,

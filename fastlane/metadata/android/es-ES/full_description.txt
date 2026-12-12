@@ -1,16 +1,16 @@
 Centinela (by Noctua Security) es una aplicación nativa de seguridad digital y privacidad para Android diseñada bajo el principio "La sabiduría es tu mejor defensa".
 
-A diferencia de las listas manuales, Centinela utiliza APIs nativas del sistema operativo para verificar de forma real la configuración de tu dispositivo, educarte paso a paso y fomentar hábitos reales de higiene digital.
+A diferencia de las listas manuales, Centinela utiliza APIs nativas del sistema operativo para ejecutar 19 auditorías reales organizadas en 5 áreas de seguridad con puntuación ponderada por riesgo y evaluación escalonada de apps privadas.
 
 Privacidad 100% On-Device:
 - Sin permiso de INTERNET en el manifiesto.
 - Cero telemetría, cero cuentas y cero servidores externos.
 - Código abierto bajo licencia MIT.
 
-Qué audita y ofrece:
-- Nivel 1 (Polluelo): Bloqueo de pantalla (con escala de seguridad y privacidad), cifrado FBE, depuración USB (ADB) y parches de seguridad.
-- Nivel 2 (Aprendiz): DNS Privado (DoT), auditoría inteligente de permisos anómalos y gestor de contraseñas.
-- Nivel 3 (Vigilante): Cifrado en tránsito (VPN), apps 2FA sin SMS y control de orígenes desconocidos.
-- Nivel 4 (Centinela): Integridad del SO (root/test-keys), privacidad en pantalla bloqueada y superficie inalámbrica (Bluetooth/NFC).
-- Nivel 5 (Gran Búho): Supervisión de servicios de accesibilidad (anti-spyware), bloqueo automático de pantalla y hábito de auditoría continua.
-- Arsenal offline y recompensas: Temas Pro (AMOLED, Terminal, Gold, Platino), generador de contraseñas con SecureRandom, limpiador de metadatos EXIF, modo discreto, protocolo de contingencia familiar, tarjetas de rango y fondos AMOLED.
+Qué audita y ofrece (19 controles en 5 áreas):
+- Dispositivo Físico y Pantalla: Bloqueo de pantalla (escala de seguridad y privacidad), cifrado FBE, privacidad de notificaciones en bloqueo y bloqueo automático (≤ 60 s).
+- Cuentas, Claves y Respaldo: Gestor de contraseñas (KeePassDX, Bitwarden, Proton Pass), autenticador 2FA sin SMS (Aegis, Ente Auth, 2FAS) y almacenamiento/nube cifrada (Cryptomator/Syncthing, Proton Drive, Nextcloud).
+- Red y Conexiones: Navegador privado (Firefox/Mull, Brave, DuckDuckGo), DNS Privado (DoT), túnel VPN (Mullvad, Proton VPN, IVPN) y superficie inalámbrica (Bluetooth/NFC).
+- Aplicaciones y Permisos: Teclado privado offline (HeliBoard, FUTO, AnySoftKeyboard), permisos anómalos, orígenes desconocidos (APKs) y vigilancia de accesibilidad anti-spyware.
+- Integridad del Sistema y Hábito: Integridad del SO (root/test-keys), parches de seguridad, depuración USB (ADB) y constancia local de auditorías.
+- Arsenal offline, Sabiduría Digital y recompensas: 7 temas visuales (incluyendo AMOLED, Terminal, Noctua Gold y Platino), generador de contraseñas, limpiador EXIF offline, modo discreto, protocolo familiar, tarjetas de rango y fondos AMOLED.

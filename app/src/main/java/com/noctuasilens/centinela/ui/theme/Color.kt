@@ -14,7 +14,7 @@ val AccentCyanSurfaceDark = Color(0x2638BDF8)
 
 val TextPrimaryDark = Color(0xFFF1F5F9)
 val TextSecondaryDark = Color(0xFF94A3B8)
-val TextMutedDark = Color(0xFF64748B)
+val TextMutedDark = Color(0xFF8B9BB4)
 
 // --- Modo Claro (Perla ejecutiva + Azul Cobalto) ---
 val BackgroundLight = Color(0xFFEFF4F9)
@@ -28,7 +28,7 @@ val AccentCyanSurfaceLight = Color(0x1F0369A1)
 
 val TextPrimaryLight = Color(0xFF0F172A)
 val TextSecondaryLight = Color(0xFF334155)
-val TextMutedLight = Color(0xFF64748B)
+val TextMutedLight = Color(0xFF475569)
 
 // --- Temas Pro Desbloqueables (identidad visual marcada en pantalla, botones y letra) ---
 val AccentAmoledIndigo = Color(0xFF818CF8)
@@ -40,13 +40,13 @@ val AccentTerminalSurface = Color(0x2634D399)
 val AccentNoctuaGold = Color(0xFFFBBF24)
 val AccentNoctuaGoldSurface = Color(0x26FBBF24)
 
-val AccentPlatinum = Color(0xFFF1F5F9)
-val AccentPlatinumSurface = Color(0x24F1F5F9)
+val AccentPlatinum = Color(0xFF93C5FD)
+val AccentPlatinumSurface = Color(0x2493C5FD)
 
-// --- Estados semánticos compartidos ---
+// --- Estados semánticos compartidos (contraste WCAG AA) ---
 val SecurityGreen = Color(0xFF10B981)
-val SecurityGreenDarkText = Color(0xFF059669)
+val SecurityGreenDarkText = Color(0xFF047857)
 val SecurityAmber = Color(0xFFF59E0B)
-val SecurityAmberDarkText = Color(0xFFD97706)
-val SecurityRed = Color(0xFFEF4444)
+val SecurityAmberDarkText = Color(0xFFB45309)
+val SecurityRed = Color(0xFFF87171)
 val SecurityRedDarkText = Color(0xFFDC2626)

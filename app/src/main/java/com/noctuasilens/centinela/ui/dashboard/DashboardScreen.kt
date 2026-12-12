@@ -3,6 +3,7 @@ package com.noctuasilens.centinela.ui.dashboard
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,6 +109,12 @@ private fun sectionForCategory(category: CheckCategory): AuditSectionGroup = whe
     CheckCategory.DIGITAL_HABIT -> AuditSectionGroup.SYSTEM_AND_HABIT
 }
 
+private enum class AuditFilter(val label: String) {
+    ALL("Todos"),
+    PENDING("Pendientes"),
+    SECURE("Protegidos")
+}
+
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
@@ -115,12 +123,18 @@ fun DashboardScreen(
 ) {
     val colors = CentinelaThemeTokens.colors
     val context = LocalContext.current
-    var selectedCheck by remember { mutableStateOf<SecurityCheck?>(null) }
+    var selectedCheckId by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeFilter by rememberSaveable { mutableStateOf(AuditFilter.ALL) }
+
+    val selectedCheck = (uiState as? DashboardUiState.Success)
+        ?.report
+        ?.checks
+        ?.firstOrNull { it.id == selectedCheckId }
 
     selectedCheck?.let { check ->
         CheckDetailSheet(
             check = check,
-            onDismiss = { selectedCheck = null },
+            onDismiss = { selectedCheckId = null },
             onRemedyClick = { action -> onRemedyClick(context, action) }
         )
     }
@@ -173,8 +187,19 @@ fun DashboardScreen(
             }
 
             is DashboardUiState.Success -> {
-                val groupedBySection = remember(uiState.report.checks) {
-                    val map = uiState.report.checks.groupBy { sectionForCategory(it.category) }
+                val filteredChecks = remember(uiState.report.checks, activeFilter) {
+                    when (activeFilter) {
+                        AuditFilter.ALL -> uiState.report.checks
+                        AuditFilter.PENDING -> uiState.report.checks.filter {
+                            it.status != CheckStatus.SECURE || it.resolvedEarnedPoints < it.pointsWeight
+                        }
+                        AuditFilter.SECURE -> uiState.report.checks.filter {
+                            it.status == CheckStatus.SECURE
+                        }
+                    }
+                }
+                val groupedBySection = remember(filteredChecks) {
+                    val map = filteredChecks.groupBy { sectionForCategory(it.category) }
                     AuditSectionGroup.entries.mapNotNull { group ->
                         val items = map[group]?.sortedByDescending { it.pointsWeight }
                         if (items.isNullOrEmpty()) null else group to items
@@ -191,16 +216,48 @@ fun DashboardScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
+                    item(key = "rank_header") {
                         RankHeader(report = uiState.report)
                     }
 
-                    item {
-                        Text(
-                            text = "Controles organizados por área de seguridad. Toca cualquiera para abrir su guía paso a paso.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textMuted
-                        )
+                    item(key = "filter_bar") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AuditFilter.entries.forEach { filter ->
+                                val isSelected = activeFilter == filter
+                                val count = when (filter) {
+                                    AuditFilter.ALL -> uiState.report.totalChecks
+                                    AuditFilter.PENDING -> uiState.report.checks.count {
+                                        it.status != CheckStatus.SECURE || it.resolvedEarnedPoints < it.pointsWeight
+                                    }
+                                    AuditFilter.SECURE -> uiState.report.passedChecks
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (isSelected) colors.accentSurface else colors.surfaceCard)
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) colors.accent else colors.surfaceBorder,
+                                            RoundedCornerShape(10.dp)
+                                        )
+                                        .clickable { activeFilter = filter }
+                                        .padding(vertical = 8.dp, horizontal = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "${filter.label} ($count)",
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        ),
+                                        color = if (isSelected) colors.accent else colors.textSecondary
+                                    )
+                                }
+                            }
+                        }
                     }
 
                     groupedBySection.forEach { (section, checks) ->
@@ -264,7 +321,7 @@ fun DashboardScreen(
                         ) { check ->
                             SecurityCheckCard(
                                 check = check,
-                                onCardClick = { selectedCheck = check },
+                                onCardClick = { selectedCheckId = check.id },
                                 onRemedyClick = { action ->
                                     onRemedyClick(context, action)
                                 }

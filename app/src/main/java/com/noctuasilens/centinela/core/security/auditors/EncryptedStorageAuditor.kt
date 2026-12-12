@@ -20,7 +20,11 @@ class EncryptedStorageAuditor : SecurityAuditor {
     private val baseOptions = listOf(
         RecommendedAppOption(
             name = "Cryptomator / Syncthing",
-            packageNames = listOf("org.cryptomator", "com.nutomic.syncthingandroid"),
+            packageNames = listOf(
+                "org.cryptomator",
+                "com.nutomic.syncthingandroid",
+                "com.github.catfriend1.syncthingandroid"
+            ),
             points = 5,
             tierLabel = "Recomendada Noctua · +5 pts",
             reason = "Cifrado del lado del cliente antes de subir archivos (Cryptomator) o sincronización directa P2P sin nube externa (Syncthing).",

@@ -108,7 +108,7 @@ private val TerminalCentinelaColors = DarkCentinelaColors.copy(
     emblemPrimaryStroke = AccentTerminal,
     textPrimary = Color(0xFFECFDF5),
     textSecondary = Color(0xFF88BFA4),
-    textMuted = Color(0xFF56826D)
+    textMuted = Color(0xFF7AA891)
 )
 
 // Nivel 4: Carbón cálido + Oro Noctua y tipografía marfil/bronce
@@ -125,7 +125,7 @@ private val NoctuaGoldCentinelaColors = DarkCentinelaColors.copy(
     emblemPrimaryStroke = AccentNoctuaGold,
     textPrimary = Color(0xFFFEFCE8),
     textSecondary = Color(0xFFD1C0A3),
-    textMuted = Color(0xFF8C7B61)
+    textMuted = Color(0xFFA89476)
 )
 
 // Nivel 5: Acero monocromo + Platino brillante
@@ -142,7 +142,7 @@ private val PlatinumCentinelaColors = DarkCentinelaColors.copy(
     emblemPrimaryStroke = AccentPlatinum,
     textPrimary = Color(0xFFFFFFFF),
     textSecondary = Color(0xFFB8C1D1),
-    textMuted = Color(0xFF7A8394)
+    textMuted = Color(0xFF95A0B3)
 )
 
 val LocalCentinelaColors = staticCompositionLocalOf { DarkCentinelaColors }

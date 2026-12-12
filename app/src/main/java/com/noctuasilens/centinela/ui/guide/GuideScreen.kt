@@ -283,8 +283,9 @@ fun GuideScreen(
                     color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(10.dp))
+                val storeTarget = if (tool.verifiedUrl.contains("f-droid.org")) "F-Droid" else "Play Store"
                 OutlinedButton(
-                    onClick = { uriHandler.openUri(tool.verifiedUrl) },
+                    onClick = { runCatching { uriHandler.openUri(tool.verifiedUrl) } },
                     shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.4f)),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -299,7 +300,7 @@ fun GuideScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Ver fuente oficial verificada",
+                        text = "Ver fuente oficial ($storeTarget)",
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -438,7 +439,7 @@ fun GuideScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Button(
-                    onClick = { uriHandler.openUri(GITHUB_REPO_URL) },
+                    onClick = { runCatching { uriHandler.openUri(GITHUB_REPO_URL) } },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(

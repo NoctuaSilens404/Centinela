@@ -23,7 +23,11 @@ class PasswordManagerAuditor : SecurityAuditor {
     private val baseOptions = listOf(
         RecommendedAppOption(
             name = "KeePassDX (Bóveda Local)",
-            packageNames = listOf("com.kunzisoft.keepass.free", "com.kunzisoft.keepass.libre"),
+            packageNames = listOf(
+                "com.kunzisoft.keepass.free",
+                "com.kunzisoft.keepass.libre",
+                "com.kunzisoft.keepass.pro"
+            ),
             points = 9,
             tierLabel = "Recomendada Noctua · +9 pts",
             reason = "Bóveda 100% local offline sin servidores externos: código abierto, formato .kdbx auditado y generador criptográfico integrado.",
@@ -126,30 +130,33 @@ class PasswordManagerAuditor : SecurityAuditor {
                 )
             }
             hasConfiguredService -> {
-                val serviceLabel = resolveAutofillAppName(context, configuredComponentRaw)
-                val earned = if (bestInstalled != null) bestInstalled.points else 5
-                val description = if (serviceLabel != null) {
-                    "Autocompletado activo ($serviceLabel · +$earned pts)."
+                val serviceLabel = resolveAutofillAppName(context, configuredComponentRaw) ?: "Servicio del sistema"
+                val earned = if (bestInstalled != null) {
+                    (bestInstalled.points - 2).coerceAtLeast(5)
                 } else {
-                    "Servicio de autocompletado activo (+$earned pts)."
+                    5
                 }
-                val details = "Tienes activo '$serviceLabel' como autocompletado (+$earned/$maxPts pts). Migrar a KeePassDX (+9 pts), Bitwarden (+8 pts) o Proton Pass (+7 pts) te da cifrado Zero-Knowledge auditable."
+                val description = "Autocompletado activo ($serviceLabel · +$earned pts)."
+                val details = if (bestInstalled != null) {
+                    "Tienes activo '$serviceLabel' (+$earned/$maxPts pts), aunque ${bestInstalled.name} ya está instalado. Selecciónalo en Autocompletado para alcanzar +${bestInstalled.points} pts."
+                } else {
+                    "Tienes activo '$serviceLabel' como autocompletado (+$earned/$maxPts pts). Migrar a KeePassDX (+9 pts), Bitwarden (+8 pts) o Proton Pass (+7 pts) te da cifrado Zero-Knowledge auditable."
+                }
 
                 SecurityCheck(
                     id = checkId,
                     title = "Gestor de Contraseñas",
                     shortDescription = description,
-                    status = if (bestInstalled != null) CheckStatus.SECURE else CheckStatus.WARNING,
+                    status = CheckStatus.WARNING,
                     technicalDetails = details,
                     category = CheckCategory.IDENTITY_CREDENTIALS,
                     rank = UserRank.APRENDIZ,
                     pointsWeight = maxPts,
                     earnedPoints = earned,
                     remedyAction = RemedyAction.OpenSettings(
-                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        intentAction = Settings.ACTION_PRIVACY_SETTINGS,
                         label = "Cambiar Autocompletado",
-                        fallbackActions = listOf(Settings.ACTION_PRIVACY_SETTINGS),
-                        dataUri = "package:${context.packageName}"
+                        fallbackActions = listOf(Settings.ACTION_SETTINGS)
                     ),
                     education = education,
                     recommendedApps = evaluated
@@ -168,10 +175,9 @@ class PasswordManagerAuditor : SecurityAuditor {
                     pointsWeight = maxPts,
                     earnedPoints = partial,
                     remedyAction = RemedyAction.OpenSettings(
-                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        intentAction = Settings.ACTION_PRIVACY_SETTINGS,
                         label = "Activar Autocompletado",
-                        fallbackActions = listOf(Settings.ACTION_PRIVACY_SETTINGS),
-                        dataUri = "package:${context.packageName}"
+                        fallbackActions = listOf(Settings.ACTION_SETTINGS)
                     ),
                     education = education,
                     recommendedApps = evaluated
@@ -189,13 +195,12 @@ class PasswordManagerAuditor : SecurityAuditor {
                     pointsWeight = maxPts,
                     earnedPoints = 0,
                     remedyAction = RemedyAction.OpenSettings(
-                        intentAction = Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+                        intentAction = Settings.ACTION_PRIVACY_SETTINGS,
                         label = "Configurar Autocompletado",
                         fallbackActions = listOf(
-                            Settings.ACTION_PRIVACY_SETTINGS,
-                            Settings.ACTION_INPUT_METHOD_SETTINGS
-                        ),
-                        dataUri = "package:${context.packageName}"
+                            Settings.ACTION_INPUT_METHOD_SETTINGS,
+                            Settings.ACTION_SETTINGS
+                        )
                     ),
                     education = education,
                     recommendedApps = evaluated

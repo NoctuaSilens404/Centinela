@@ -68,7 +68,8 @@ fun CheckDetailSheet(
 
     val diagnosisTextColor = when (check.status) {
         CheckStatus.SECURE -> colors.securityGreen
-        CheckStatus.WARNING, CheckStatus.DANGER -> colors.securityRed
+        CheckStatus.WARNING -> colors.securityAmber
+        CheckStatus.DANGER -> colors.securityRed
         CheckStatus.UNKNOWN -> colors.textSecondary
     }
 
@@ -256,7 +257,7 @@ fun CheckDetailSheet(
                                 )
 
                                 OutlinedButton(
-                                    onClick = { uriHandler.openUri(option.storeUrl) },
+                                    onClick = { runCatching { uriHandler.openUri(option.storeUrl) } },
                                     shape = RoundedCornerShape(8.dp),
                                     border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.4f)),
                                     colors = ButtonDefaults.outlinedButtonColors(

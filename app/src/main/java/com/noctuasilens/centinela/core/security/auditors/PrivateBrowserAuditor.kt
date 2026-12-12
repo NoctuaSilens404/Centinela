@@ -29,6 +29,7 @@ class PrivateBrowserAuditor : SecurityAuditor {
             packageNames = listOf(
                 "org.mozilla.firefox",
                 "org.mozilla.fenix",
+                "org.mozilla.fennec_fdroid",
                 "us.spotco.fennec_dos",
                 "org.mozilla.klar",
                 "org.mozilla.focus"
@@ -85,22 +86,17 @@ class PrivateBrowserAuditor : SecurityAuditor {
         val maxPts = 5
         val earned = when {
             defaultMatchesOption != null -> defaultMatchesOption.points
-            bestInstalled != null -> bestInstalled.points
+            bestInstalled != null -> (bestInstalled.points - 1).coerceAtLeast(1)
             else -> 0
         }
 
-        val status = when {
-            earned >= maxPts -> CheckStatus.SECURE
-            earned > 0 -> CheckStatus.SECURE
-            else -> CheckStatus.WARNING
-        }
+        val status = if (defaultMatchesOption != null) CheckStatus.SECURE else CheckStatus.WARNING
 
-        val activeName = defaultMatchesOption?.name ?: bestInstalled?.name
         val shortDesc = when {
             defaultMatchesOption != null ->
                 "Navegador principal: ${defaultMatchesOption.name} (+${defaultMatchesOption.points} pts)."
             bestInstalled != null ->
-                "${bestInstalled.name} instalado (+${bestInstalled.points} pts)."
+                "${bestInstalled.name} instalado, pero no es predeterminado (+$earned/$maxPts pts)."
             else ->
                 "Sin navegador privado detectado (0/$maxPts pts)."
         }
@@ -111,7 +107,7 @@ class PrivateBrowserAuditor : SecurityAuditor {
             defaultMatchesOption != null ->
                 "Usas ${defaultMatchesOption.name} (+${defaultMatchesOption.points}/$maxPts pts). Si buscas evitar el motor Chromium y alcanzar +$maxPts pts, considera Firefox + uBlock Origin."
             bestInstalled != null ->
-                "Se detectó ${bestInstalled.name} instalado (+${bestInstalled.points}/$maxPts pts), pero tu navegador predeterminado sigue siendo otro (${defaultBrowserPkg ?: "sistema"}). Cámbialo en Ajustes para proteger cada enlace que abras."
+                "Se detectó ${bestInstalled.name} instalado (+$earned/$maxPts pts), pero tu navegador predeterminado sigue siendo otro (${defaultBrowserPkg ?: "sistema"}). Cámbialo en Ajustes para obtener +${bestInstalled.points} pts y proteger cada enlace."
             else ->
                 "Tu navegador actual (${defaultBrowserPkg ?: "estándar"}) no ofrece aislamiento avanzado ni bloqueo estricto de rastreadores. Instala Firefox (+5 pts), Brave (+3 pts) o DuckDuckGo (+3 pts)."
         }

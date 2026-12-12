@@ -12,6 +12,7 @@ import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.AppPreferences
 import com.noctuasilens.centinela.domain.model.AuditReport
 import com.noctuasilens.centinela.domain.model.RemedyAction
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,13 +36,18 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    private var auditJob: Job? = null
+
     init {
         runAudit()
     }
 
-    fun runAudit() {
-        viewModelScope.launch {
-            _uiState.value = DashboardUiState.Loading
+    fun runAudit(forceSpinner: Boolean = false) {
+        if (auditJob?.isActive == true) return
+        auditJob = viewModelScope.launch {
+            if (forceSpinner || _uiState.value !is DashboardUiState.Success) {
+                _uiState.value = DashboardUiState.Loading
+            }
             try {
                 val report = auditEngine.audit(getApplication())
                 val completedLevel = AuditEngine.resolveCompletedRankLevel(report.checks)
@@ -52,9 +58,11 @@ class DashboardViewModel(
                 )
                 _uiState.value = DashboardUiState.Success(report)
             } catch (e: Exception) {
-                _uiState.value = DashboardUiState.Error(
-                    e.localizedMessage ?: "Error inesperado durante la auditoría"
-                )
+                if (_uiState.value !is DashboardUiState.Success) {
+                    _uiState.value = DashboardUiState.Error(
+                        e.localizedMessage ?: "Error inesperado durante la auditoría"
+                    )
+                }
             }
         }
     }

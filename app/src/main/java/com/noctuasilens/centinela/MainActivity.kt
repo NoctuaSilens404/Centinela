@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
 
     private val dashboardViewModel: DashboardViewModel by viewModels()
     private lateinit var appPreferences: AppPreferences
+    private var hasHandledInitialResume = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +69,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!hasHandledInitialResume) {
+            hasHandledInitialResume = true
+            return
+        }
         if (::appPreferences.isInitialized && appPreferences.settings.value.autoAuditOnResume) {
             dashboardViewModel.runAudit()
         }

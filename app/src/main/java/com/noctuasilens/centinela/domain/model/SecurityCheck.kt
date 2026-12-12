@@ -1,5 +1,7 @@
 package com.noctuasilens.centinela.domain.model
 
+import androidx.compose.runtime.Immutable
+
 /**
  * Estado del diagnóstico de seguridad.
  */
@@ -38,6 +40,7 @@ enum class CheckCategory {
 /**
  * Opción recomendada de aplicación con puntuación diferenciada según su nivel de privacidad y seguridad.
  */
+@Immutable
 data class RecommendedAppOption(
     val name: String,
     val packageNames: List<String>,
@@ -52,6 +55,7 @@ data class RecommendedAppOption(
 /**
  * Contenido educativo estructurado para que el usuario entienda el riesgo y cómo corregirlo.
  */
+@Immutable
 data class CheckEducation(
     val whyItMatters: String,
     val whatWeCheck: String,
@@ -76,6 +80,7 @@ sealed class RemedyAction {
 /**
  * Representa una misión de verificación de seguridad individual.
  */
+@Immutable
 data class SecurityCheck(
     val id: String,
     val title: String,

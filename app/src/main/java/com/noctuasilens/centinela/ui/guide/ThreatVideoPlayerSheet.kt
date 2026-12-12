@@ -127,7 +127,7 @@ fun ThreatVideoPlayerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.surfaceSheet,
+        containerColor = colors.surfaceElevated,
         contentColor = colors.textPrimary
     ) {
         Column(
